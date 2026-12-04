@@ -728,6 +728,9 @@
                                 <option value="PCI" selected>PCI</option>
                                 <option value="Synchrony Bank">Synchrony Bank</option>
                                 <option value="Cooperativa">Cooperativa</option>
+                                <option value="United">United</option>
+                                <option value="Klarna">Klarna</option>
+                                <option value="Otro">Otro</option>
                             </select></div>
                             <div class="calc-field" id="calc-bp-term-wrap"><label>Plazo</label><select id="calc-bp-term"></select></div>
                         </div>
@@ -937,6 +940,9 @@
                             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="prod-fin-PCI" checked class="w-4 h-4 accent-brand-600"> PCI</label>
                             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="prod-fin-SynchronyBank" checked class="w-4 h-4 accent-brand-600"> Synchrony Bank</label>
                             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="prod-fin-Sunrun" checked class="w-4 h-4 accent-brand-600"> Sunrun</label>
+                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="prod-fin-United" checked class="w-4 h-4 accent-brand-600"> United</label>
+                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="prod-fin-Klarna" checked class="w-4 h-4 accent-brand-600"> Klarna</label>
+                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="prod-fin-Otro" checked class="w-4 h-4 accent-brand-600"> Otro / Competidora local</label>
                         </div>
                         <p class="text-[10px] text-slate-400 mt-1.5">Desmarca solo lo que NO acepte este equipo. Con todo marcado (por defecto) no hay restricción.</p>
                     </div>
@@ -2169,7 +2175,7 @@
                 // marcadas, igual que el default de un producto nuevo — nunca se rompe retroactivamente.
                 (function(){
                     const cf = Array.isArray(p.compatibleFinancing) && p.compatibleFinancing.length ? p.compatibleFinancing : null;
-                    ['Cash','Cooperativa','PCI','Synchrony Bank','Sunrun'].forEach(function(f){
+                    ['Cash','Cooperativa','PCI','Synchrony Bank','Sunrun','United','Klarna','Otro'].forEach(function(f){
                         const el = document.getElementById('prod-fin-' + f.replace(/\s+/g, ''));
                         if (el) el.checked = !cf || cf.indexOf(f) !== -1;
                     });
@@ -2271,7 +2277,7 @@
                 // Si las 5 casillas quedan marcadas se guarda null (= "sin restricción", compatible
                 // con cualquier proveedor futuro también) en vez de un array redundante con los 5.
                 compatibleFinancing: (function(){
-                    const opts = ['Cash','Cooperativa','PCI','Synchrony Bank','Sunrun'];
+                    const opts = ['Cash','Cooperativa','PCI','Synchrony Bank','Sunrun','United','Klarna','Otro'];
                     const checked = opts.filter(function(f){ const el = document.getElementById('prod-fin-' + f.replace(/\s+/g, '')); return el ? el.checked : true; });
                     return checked.length === opts.length ? null : checked;
                 })(),
@@ -3520,7 +3526,7 @@
             if (!p) { panel.classList.add('hidden'); panel.innerHTML = ''; return; }
             panel.classList.remove('hidden');
             // Sunrun solo financia equipos solares — no tiene sentido ofrecerlo para HVAC/agua/domótica.
-            const providers = ['Cash', 'PCI', 'Synchrony Bank', 'Cooperativa'];
+            const providers = ['Cash', 'PCI', 'Synchrony Bank', 'Cooperativa', 'United', 'Klarna', 'Otro'];
             if (p.category === 'Solar') providers.splice(1, 0, 'Sunrun');
             if (calcProvider === 'Sunrun' && p.category !== 'Solar') calcProvider = 'PCI';
             panel.innerHTML = `
@@ -3599,7 +3605,7 @@
             const monthly = financing ? financing.monthly : (p.price / months);
             const intPart = Math.floor(monthly);
             const centPart = Math.round((monthly - intPart) * 100);
-            const rateNote = (financing && (calcProvider === 'PCI' || calcProvider === 'Cooperativa'))
+            const rateNote = (financing && (calcProvider === 'PCI' || calcProvider === 'Cooperativa' || calcProvider === 'United'))
                 ? `<div><span>Tasa</span><b>${financing.rateMissing ? 'según crédito aprobado' : financing.rate.toFixed(2) + '%'}</b></div>`
                 : (financing && calcProvider === 'Synchrony Bank' ? `<div><span>Fee de financiamiento</span><b>${financing.rate.toFixed(0)}%</b></div>` : '');
             anim.innerHTML = `<div class="calc-anim-price"><span class="calc-anim-dollar">$</span><span class="calc-anim-int">${intPart.toLocaleString()}</span><span class="calc-anim-cents">.${String(centPart).padStart(2, '0')}</span><span class="calc-anim-unit">/mes</span></div>
@@ -4012,12 +4018,27 @@
     <div class="mt-6 space-y-4">
       <div class="p-4 rounded-xl bg-slate-50 text-xs text-slate-500" id="v2-pricing-items-summary"></div>
       <div id="v2-price-additem-wrap"><label class="text-[10px] font-black uppercase text-slate-500 mb-1 block">Agregar otro producto</label><div class="flex gap-2"><div id="v2-price-add-product__wrap" class="flex-grow"></div><input id="v2-price-add-qty" type="number" min="1" value="1" class="w-20 border border-slate-200 rounded-xl px-3 py-3 text-sm"><button type="button" onclick="leonV2PricingAddItem()" class="px-4 rounded-xl bg-ink-900 text-white text-xs font-black uppercase">Agregar</button></div><p class="text-[9px] text-slate-400 mt-1">Puedes cambiar el equipo de esta propuesta sin tener que crearla de nuevo — quita el que ya no quiere y agrega el nuevo.</p></div>
-      <div id="v2-price-provider-wrap"><label class="text-[10px] font-black uppercase text-slate-500">Método de pago / Financiamiento</label><select id="v2-price-provider" onchange="leonV2PriceProviderChanged()" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3"><option value="Cash">Cash</option><option value="PCI">PCI</option><option value="Cooperativa">Cooperativa</option><option value="Synchrony Bank">Synchrony Bank</option></select></div>
+      <div id="v2-price-provider-wrap"><label class="text-[10px] font-black uppercase text-slate-500">Método de pago / Financiamiento</label><select id="v2-price-provider" onchange="leonV2PriceProviderChanged()" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3"><option value="Cash">Cash</option><option value="PCI">PCI</option><option value="Cooperativa">Cooperativa</option><option value="Synchrony Bank">Synchrony Bank</option><option value="United">United</option><option value="Klarna">Klarna</option><option value="Otro">Otro / Competidora local</option></select></div>
       <div class="grid md:grid-cols-2 gap-4">
         <div><label class="text-[10px] font-black uppercase text-slate-500">Descuento (USD)</label><div class="flex gap-2 mt-1"><input id="v2-price-discount" type="text" inputmode="decimal" value="0" oninput="leonV2SanitizeDecimalInput(this);leonV2RecalcPricingPreview()" class="w-full border border-slate-200 rounded-xl px-4 py-3"><button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-discount',-1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-minus text-[10px]"></i></button><button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-discount',1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-plus text-[10px]"></i></button></div></div>
         <div><label class="text-[10px] font-black uppercase text-slate-500">Instalación (USD)</label><div class="flex gap-2 mt-1"><input id="v2-price-install" type="text" inputmode="decimal" value="0" oninput="leonV2SanitizeDecimalInput(this);leonV2RecalcPricingPreview()" class="w-full border border-slate-200 rounded-xl px-4 py-3"><button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-install',-1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-minus text-[10px]"></i></button><button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-install',1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-plus text-[10px]"></i></button></div></div>
         <div><label class="text-[10px] font-black uppercase text-slate-500">Transporte (USD)</label><div class="flex gap-2 mt-1"><input id="v2-price-transport" type="text" inputmode="decimal" value="0" oninput="leonV2SanitizeDecimalInput(this);leonV2RecalcPricingPreview()" class="w-full border border-slate-200 rounded-xl px-4 py-3"><button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-transport',-1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-minus text-[10px]"></i></button><button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-transport',1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-plus text-[10px]"></i></button></div></div>
-        <div><label class="text-[10px] font-black uppercase text-slate-500">Impuesto / IVU (%)</label><div class="flex gap-2 mt-1"><input id="v2-price-tax" type="text" inputmode="decimal" value="11.5" oninput="leonV2SanitizeDecimalInput(this);leonV2RecalcPricingPreview()" class="w-full border border-slate-200 rounded-xl px-4 py-3"><button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-tax',-0.1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-minus text-[10px]"></i></button><button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-tax',0.1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-plus text-[10px]"></i></button></div><p class="text-[9px] text-slate-400 mt-1">IVU Puerto Rico por defecto (10.5% estatal + 1% municipal). Editable si aplica exención u otra tasa.</p></div>
+        <div>
+          <label class="text-[10px] font-black uppercase text-slate-500">Impuesto / IVU (%)</label>
+          <div id="v2-price-tax-locked" class="mt-1 flex items-center justify-between gap-2 border border-slate-200 rounded-xl px-4 py-3 bg-slate-50">
+            <span class="font-bold text-slate-700 text-sm">11.5% — tasa estándar de Puerto Rico</span>
+            <button type="button" onclick="leonV2ToggleTaxOverride(true)" class="text-[10px] font-black uppercase text-brand-600 whitespace-nowrap">Usar otra tasa</button>
+          </div>
+          <div id="v2-price-tax-wrap" class="hidden mt-1">
+            <div class="flex gap-2">
+              <input id="v2-price-tax" type="text" inputmode="decimal" value="11.5" oninput="leonV2SanitizeDecimalInput(this);leonV2RecalcPricingPreview()" class="w-full border border-slate-200 rounded-xl px-4 py-3">
+              <button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-tax',-0.1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-minus text-[10px]"></i></button>
+              <button type="button" tabindex="-1" onclick="leonV2StepDecimal('v2-price-tax',0.1,0)" class="w-11 flex-none rounded-xl border border-slate-200 text-slate-500"><i class="fa-solid fa-plus text-[10px]"></i></button>
+            </div>
+            <button type="button" onclick="leonV2ToggleTaxOverride(false)" class="text-[10px] font-black uppercase text-slate-400 mt-1">Volver al 11.5% estándar</button>
+          </div>
+          <p class="text-[9px] text-slate-400 mt-1">IVU Puerto Rico por defecto (10.5% estatal + 1% municipal). Solo usa "otra tasa" si el equipo tiene una exención real u otra tasa aprobada — así un clic de más en +/- nunca vuelve a cambiar el impuesto por accidente.</p>
+        </div>
       </div>
       <div id="v2-price-exempt-note" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-xs text-emerald-800"><i class="fa-solid fa-circle-check mr-1"></i> <span id="v2-price-exempt-text"></span></div>
       <div id="v2-price-months-wrap"><label class="text-[10px] font-black uppercase text-slate-500">Financiamiento</label><select id="v2-price-months" onchange="leonV2RecalcPricingPreview()" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3"><option value="0">Contado — sin financiamiento</option><option value="6">6 meses</option><option value="12">12 meses</option><option value="18">18 meses</option><option value="24">24 meses</option><option value="30">30 meses</option><option value="36">36 meses</option><option value="42">42 meses</option><option value="48">48 meses</option><option value="54">54 meses</option><option value="60">60 meses</option><option value="66">66 meses</option><option value="72">72 meses</option><option value="78">78 meses</option><option value="84">84 meses</option><option value="90">90 meses</option><option value="96">96 meses</option></select></div>
@@ -4200,12 +4221,17 @@
       const totalWithFee=P*(1+feePct);
       return {method:'flat-fee', monthly: totalWithFee/n, totalPaid: totalWithFee, totalInterest: totalWithFee-P, rate: feePct*100, termMonths:n, rateMissing:false};
     }
-    if(provider==='PCI' || provider==='Cooperativa'){
+    if(provider==='PCI' || provider==='Cooperativa' || provider==='United'){
+      // United se trata igual que PCI/Cooperativa: préstamo con interés real, sin tasa fija inventada
+      // — el vendedor escribe la tasa real aprobada para ese cliente (no tenemos un acuerdo de tasa
+      // fija con United como sí existe con Synchrony/PCI).
       const n=Math.max(1, Math.round(Number(termMonths))||0);
       const r=leonV2AmortizedMonthly(P, opts.rate, n);
       return {method:'amortized', monthly:r.monthly, totalPaid:r.totalPaid, totalInterest:r.totalInterest, rate:Number(opts.rate)||0, termMonths:n, rateMissing:r.rateMissing};
     }
     if(provider==='Sunrun') return null; // Sunrun se calcula aparte — no es total÷meses (ver punto 20 del pedido).
+    // Klarna / Otro (competidoras locales) caen aquí: división simple sin interés, hasta que el
+    // negocio confirme los términos reales de esos programas (ver nota en leonV2SavePricing).
     const n=Math.max(1, Math.round(Number(termMonths))||0);
     return {method:'flat', monthly:P/n, totalPaid:P, totalInterest:0, rate:0, termMonths:n, rateMissing:false};
   };
@@ -7054,7 +7080,7 @@
     if(provider==='Synchrony Bank'){
       return `Pago mensual estimado (${t.months} meses, fee de financiamiento ${FINANCING_CONFIG.synchronyFeePct*100}% incluido)`;
     }
-    if((provider==='PCI'||provider==='Cooperativa') && t.financing){
+    if((provider==='PCI'||provider==='Cooperativa'||provider==='United') && t.financing){
       const rateTxt=t.financing.rateMissing?'tasa pendiente de confirmar':('tasa '+t.financing.rate.toFixed(2)+'% anual');
       return `Pago mensual estimado (${t.months} meses, ${rateTxt})`;
     }
@@ -7077,7 +7103,7 @@
   // Detalle del plan de Sellado de Techo asociado a una propuesta (si alguno de sus items viene de
   // la calculadora/asistente de Sellado de Techo) — usado tanto en el PDF como en el portal.
   function leonV2RoofSealPlanInfo(q){ const it=(q.items||[]).find(i=>i.roofSealingPlan); return it?it.roofSealingPlan:null; }
-  window.leonV2PrintProposalById=id=>{const q=findQuoteAnywhere(id);if(!q)return;const t=leonV2ComputeTotal(q);const rs=leonV2RoofSealPlanInfo(q);const w=window.open('','_blank');w.document.write(`<html><head><title>Propuesta ${esc(q.id)}</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#172033}h1{color:#0876c9}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}img{width:80px;height:60px;object-fit:contain} .total{font-size:22px;font-weight:800;text-align:right;margin-top:20px}.head{display:flex;justify-content:space-between;border-bottom:3px solid #0876c9;padding-bottom:18px}.box{background:#f5f9fd;padding:16px;border-radius:10px;margin-top:20px}.breakdown td{padding:6px 0;border:none}</style></head><body><div class="head"><div>${leonV2DocLogoHtml()}<b>PROPUESTA COMERCIAL</b><div>${esc(q.id)}</div></div><div><b>Fecha</b><br>${esc(q.createdAt||'')}</div></div><div class="box"><b>CLIENTE</b><br>${esc(q.clientName)}<br>${esc(q.clientCompany||'')}<br>${esc(q.clientEmail||'')} · ${esc(q.clientPhone||'')}</div><div class="box"><b>CONSULTOR</b><br>${esc(q.vendorName||'Asignación pendiente')}<br>Origen: ${esc(q.origin||'')}</div>${rs?`<div class="box"><b>DETALLE DEL PLAN DE SELLADO DE TECHO</b><br>Área a sellar: <b>${rs.sqft.toLocaleString('en-US')} ft²</b> · Precio: <b>${money(rs.pricePerFt2)}/ft²</b>${rs.warrantyYears?' · Garantía: <b>'+leonV2YearsLabel(rs.warrantyYears)+'</b>':''}${rs.materials?'<br>Materiales/incluye: '+esc(rs.materials):''}</div>`:''}<table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>${q.items.map(i=>`<tr><td><img src="${esc(i.image||'')}" onerror="this.style.display='none'"> ${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><table class="breakdown"><tbody><tr><td>Subtotal</td><td style="text-align:right">${money(t.subtotal)}</td></tr>${t.discount?`<tr><td>Descuento</td><td style="text-align:right">-${money(t.discount)}</td></tr>`:''}${t.install?`<tr><td>Instalación</td><td style="text-align:right">${money(t.install)}</td></tr>`:''}${t.transport?`<tr><td>Transporte</td><td style="text-align:right">${money(t.transport)}</td></tr>`:''}${t.exemptSubtotal?`<tr><td>Exento de IVU (equipos marcados como exentos)</td><td style="text-align:right">${money(t.exemptSubtotal)}</td></tr>`:''}${t.tax?`<tr><td>Impuesto (IVU)</td><td style="text-align:right">${money(t.tax)}</td></tr>`:''}</tbody></table><div class="total">TOTAL: ${money(t.total)}</div>${leonV2PrintFinancingBlock(q,t)}<div class="box">Condiciones: propuesta sujeta a disponibilidad, validación comercial y condiciones de financiación. Vigencia configurable por administración.</div>${(state.legalTerms||'').trim()?`<div class="box" style="font-size:11px;line-height:1.6;white-space:pre-line"><b>TÉRMINOS Y CONDICIONES</b><br><br>${esc(state.legalTerms.trim())}</div>`:''}${q.acceptance?`<div class="box" style="background:#ecfdf5"><b>ACEPTACIÓN DIGITAL</b><br>${esc(q.acceptance.name)} — ${esc(new Date(q.acceptance.acceptedAt).toLocaleString())}<br>${q.acceptance.acceptedByPhone?`<span style="font-size:12px">Aceptada por llamada telefónica — certificado por <b>${esc(q.acceptance.phoneVerifiedBy||'')}</b></span><br>`:(q.acceptance.signatureDataUrl?`<img src="${q.acceptance.signatureDataUrl}" style="height:50px;margin-top:6px;display:block">`:'')}<span style="font-size:11px;color:#555">${q.acceptance.acceptedByPhone?'Aceptación verbal por teléfono, certificada por un empleado — no hay firma trazada.':'Firma trazada a mano por la persona (no es un proveedor certificado con validez legal notarial).'}</span></div>`:''}<div style="margin-top:70px;display:flex;justify-content:space-between"><div>________________________<br>Cliente</div><div>________________________<br>Consultor</div></div><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
+  window.leonV2PrintProposalById=id=>{const q=findQuoteAnywhere(id);if(!q)return;const t=leonV2ComputeTotal(q);const rs=leonV2RoofSealPlanInfo(q);const w=window.open('','_blank');w.document.write(`<html><head><title>Propuesta ${esc(q.id)}</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#172033}h1{color:#0876c9}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}img{width:80px;height:60px;object-fit:contain} .total{font-size:22px;font-weight:800;text-align:right;margin-top:20px}.head{display:flex;justify-content:space-between;border-bottom:3px solid #0876c9;padding-bottom:18px}.box{background:#f5f9fd;padding:16px;border-radius:10px;margin-top:20px}.breakdown td{padding:6px 0;border:none}</style></head><body><div class="head"><div>${leonV2DocLogoHtml()}<b>PROPUESTA COMERCIAL</b><div>${esc(q.id)}</div></div><div><b>Fecha</b><br>${esc(q.createdAt||'')}</div></div><div class="box"><b>CLIENTE</b><br>${esc(q.clientName)}<br>${esc(q.clientCompany||'')}<br>${esc(q.clientEmail||'')} · ${esc(q.clientPhone||'')}</div><div class="box"><b>CONSULTOR</b><br>${esc(q.vendorName||'Asignación pendiente')}<br>Origen: ${esc(q.origin||'')}</div>${rs?`<div class="box"><b>DETALLE DEL PLAN DE SELLADO DE TECHO</b><br>Área a sellar: <b>${rs.sqft.toLocaleString('en-US')} ft²</b> · Precio: <b>${money(rs.pricePerFt2)}/ft²</b>${rs.warrantyYears?' · Garantía: <b>'+leonV2YearsLabel(rs.warrantyYears)+'</b>':''}${rs.materials?'<br>Materiales/incluye: '+esc(rs.materials):''}</div>`:''}<table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>${q.items.map(i=>`<tr><td><img src="${esc(i.image||'')}" onerror="this.style.display='none'"> ${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><table class="breakdown"><tbody><tr><td>Subtotal</td><td style="text-align:right">${money(t.subtotal)}</td></tr>${t.discount?`<tr><td>Descuento</td><td style="text-align:right">-${money(t.discount)}</td></tr>`:''}${t.install?`<tr><td>Instalación</td><td style="text-align:right">${money(t.install)}</td></tr>`:''}${t.transport?`<tr><td>Transporte</td><td style="text-align:right">${money(t.transport)}</td></tr>`:''}${t.exemptSubtotal?`<tr><td>Exento de IVU (equipos marcados como exentos)</td><td style="text-align:right">${money(t.exemptSubtotal)}</td></tr>`:''}${t.tax?`<tr><td>Impuesto (IVU)</td><td style="text-align:right">${money(t.tax)}</td></tr>`:''}</tbody></table><div class="total">TOTAL: ${money(t.total)}</div>${leonV2PrintFinancingBlock(q,t)}<div class="box">Condiciones: propuesta sujeta a disponibilidad, validación comercial y condiciones de financiación. Vigencia configurable por administración.</div>${leonV2LegalTermsBlockHtml()}${q.acceptance?`<div class="box" style="background:#ecfdf5"><b>ACEPTACIÓN DIGITAL</b><br>${esc(q.acceptance.name)} — ${esc(new Date(q.acceptance.acceptedAt).toLocaleString())}<br>${q.acceptance.acceptedByPhone?`<span style="font-size:12px">Aceptada por llamada telefónica — certificado por <b>${esc(q.acceptance.phoneVerifiedBy||'')}</b></span><br>`:(q.acceptance.signatureDataUrl?`<img src="${q.acceptance.signatureDataUrl}" style="height:50px;margin-top:6px;display:block">`:'')}<span style="font-size:11px;color:#555">${q.acceptance.acceptedByPhone?'Aceptación verbal por teléfono, certificada por un empleado — no hay firma trazada.':'Firma trazada a mano por la persona (no es un proveedor certificado con validez legal notarial).'}</span></div>`:''}<div style="margin-top:70px;display:flex;justify-content:space-between"><div>________________________<br>Cliente</div><div>________________________<br>Consultor</div></div>${leonV2DocFooterHtml()}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
 
   function buildCRM(){
     const old=document.querySelector('#internal-view > .max-w-7xl'); if(!old)return; old.innerHTML=`<div class="leon-v2-shell">
@@ -7692,6 +7718,20 @@
   // sistema — ver FIRMA ELECTRÓNICA más arriba). Una vez firmada queda guardada en el proyecto
   // (p.deliveryConfirmation) y de ahí en adelante se muestra en modo solo-lectura con opción de
   // imprimir/PDF; solo un administrador puede "rehacerla" si hubo un error.
+  // Órdenes de compra relacionadas con este proyecto: se busca por el MISMO quoteId que originó la
+  // propuesta/venta de este proyecto (ver po.relatedQuoteId, asignado al crear la Orden de Compra
+  // desde esa propuesta) — así la Hoja de Entrega puede mostrar de qué Orden de Compra vino el
+  // equipo, cerrando la cadena completa Propuesta → Orden de Compra → Orden de Entrega que pidió el
+  // negocio, sin inventar un campo nuevo que haya que mantener sincronizado a mano.
+  function leonV2RelatedPOsForProject(p){
+    if(!p || !p.quoteId || !Array.isArray(state.purchaseOrders)) return [];
+    return state.purchaseOrders.filter(po=>po.relatedQuoteId===p.quoteId);
+  }
+  function leonV2RelatedPOsHtml(p){
+    const pos=leonV2RelatedPOsForProject(p);
+    if(!pos.length) return '';
+    return `<div class="p-3 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-800"><b>Orden${pos.length>1?'es':''} de compra relacionada${pos.length>1?'s':''}:</b> ${pos.map(po=>esc(po.id)+' — '+esc(po.supplierName||'proveedor sin nombre')).join(' · ')}</div>`;
+  }
   function leonV2DeliverySheetHtml(projectId){
     const p=(state.projects||[]).find(x=>x.id===projectId);
     if(!p) return '<div class="v2-empty">Proyecto no encontrado.</div>';
@@ -7701,11 +7741,13 @@
     const paymentType = (q && q.paymentType) || 'Por definir';
     const me = state.currentUser;
     const isAdmin = me && me.role==='Administrador';
+    const relatedPOsHtml = leonV2RelatedPOsHtml(p);
     if(p.deliveryConfirmation){
       const dc = p.deliveryConfirmation;
       return `<div class="flex items-start justify-between mb-4"><div><div class="v2-pill mb-2"><i class="fa-solid fa-circle-check"></i> FIRMADA</div><h3 class="text-xl font-black">Hoja de Entrega, Garantía y Pago</h3><p class="text-xs text-slate-500 mt-1">${esc(p.id)}${p.clientName?' · '+esc(p.clientName):''}</p></div><button onclick="leonV2Close('leon-v2-delivery-sheet')" class="text-slate-400 text-xl"><i class="fa-solid fa-xmark"></i></button></div>
       <div class="space-y-3 text-sm">
-        <div class="p-3 rounded-xl bg-slate-50"><b>Recibido por:</b> ${esc(dc.receivedByName)}<br><b>Fecha de firma:</b> ${esc(new Date(dc.confirmedAt).toLocaleString())}${dc.deliveryDate?`<br><b>Fecha de entrega:</b> ${esc(dc.deliveryDate)}`:''}</div>
+        ${relatedPOsHtml}
+        <div class="p-3 rounded-xl bg-slate-50"><b>Recibido por (cliente):</b> ${esc(dc.receivedByName)}<br><b>Entregado por (LEON):</b> ${esc(dc.deliveredByName||dc.confirmedBy||'—')}<br><b>Fecha de firma:</b> ${esc(new Date(dc.confirmedAt).toLocaleString())}${dc.deliveryDate?`<br><b>Fecha de entrega:</b> ${esc(dc.deliveryDate)}`:''}<br><span class="text-xs text-slate-400">Registrado en el sistema por ${esc(dc.confirmedBy||'—')}</span></div>
         <div class="p-3 rounded-xl bg-slate-50"><b>Método de pago confirmado:</b> ${esc(dc.paymentType)}${dc.paymentTotal!=null?' — Total: '+money(dc.paymentTotal):''}</div>
         ${dc.items&&dc.items.length?`<div class="p-3 rounded-xl bg-slate-50"><b>Equipos entregados y garantía:</b><table class="w-full mt-2 text-xs"><thead><tr class="text-left text-slate-400"><th>Equipo</th><th>Cant.</th><th>Garantía</th></tr></thead><tbody>${dc.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${i.warrantyYears?leonV2YearsLabel(i.warrantyYears):'—'}</td></tr>`).join('')}</tbody></table></div>`:''}
         ${dc.equipmentManualUrl?`<div class="p-3 rounded-xl bg-slate-50"><b>Manual del equipo:</b> <a href="${esc(dc.equipmentManualUrl)}" target="_blank" rel="noopener" class="text-brand-600 hover:underline break-all">${esc(dc.equipmentManualUrl)}</a></div>`:''}
@@ -7722,11 +7764,13 @@
     const itemRows = items.length ? items.map((it,i)=>`<tr><td class="py-1">${esc(it.name)}</td><td class="py-1 text-center">${it.qty}</td><td class="py-1"><input id="ds-warranty-${i}" type="number" min="0" step="1" value="5" class="w-20 border border-slate-200 rounded-lg px-2 py-1 text-xs"> años</td></tr>`).join('') : '<tr><td colspan="3" class="text-slate-400 text-xs py-2">Este proyecto no tiene una propuesta/venta ligada — agrega el equipo entregado manualmente en las notas si hace falta.</td></tr>';
     return `<div class="flex items-start justify-between mb-4"><div><div class="v2-pill mb-2"><i class="fa-solid fa-file-signature"></i> AL ENTREGAR EL EQUIPO</div><h3 class="text-xl font-black">Hoja de Entrega, Garantía y Pago</h3><p class="text-xs text-slate-500 mt-1">${esc(p.id)}${p.clientName?' · '+esc(p.clientName):''}</p></div><button onclick="leonV2Close('leon-v2-delivery-sheet')" class="text-slate-400 text-xl"><i class="fa-solid fa-xmark"></i></button></div>
     <form onsubmit="leonV2SubmitDeliverySheet(event,'${p.id}')" class="space-y-4">
+      ${relatedPOsHtml}
       <div class="p-3 rounded-xl bg-brand-50/40 border border-brand-100 text-xs text-slate-600"><i class="fa-solid fa-circle-info mr-1"></i>Al firmar, el cliente confirma que (1) recibió el equipo descrito abajo, (2) está de acuerdo con la garantía indicada de cada equipo, y (3) confirma que el método de pago abajo es correcto.</div>
       <div class="grid sm:grid-cols-2 gap-3">
-        <div><label class="text-[10px] font-black uppercase text-slate-500 mb-1 block">Nombre de quien recibe el equipo *</label><input id="ds-name" required value="${esc(p.clientName||'')}" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none"></div>
+        <div><label class="text-[10px] font-black uppercase text-slate-500 mb-1 block">Nombre de quien recibe el equipo (cliente) *</label><input id="ds-name" required value="${esc(p.clientName||'')}" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none"></div>
         <div><label class="text-[10px] font-black uppercase text-slate-500 mb-1 block">Fecha de entrega *</label><input id="ds-delivery-date" type="date" required value="${esc(p.installDate||todayIso)}" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none"></div>
       </div>
+      <div><label class="text-[10px] font-black uppercase text-slate-500 mb-1 block">Entregado por (empleado de LEON) *</label><input id="ds-delivered-by" required value="${esc((state.currentUser&&state.currentUser.name)||'')}" placeholder="Nombre de quien entrega el equipo físicamente" class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none"></div>
       <div>
         <label class="text-[10px] font-black uppercase text-slate-500 mb-1 block">Equipo(s) entregado(s) y garantía (la garantía varía según el equipo)</label>
         <table class="w-full text-sm"><thead><tr class="text-left text-[10px] uppercase text-slate-400"><th>Equipo</th><th>Cant.</th><th>Garantía</th></tr></thead><tbody>${itemRows}</tbody></table>
@@ -7795,6 +7839,8 @@
     const items = (q && Array.isArray(q.items) && q.items.length) ? q.items : [];
     const name=(document.getElementById('ds-name').value||'').trim();
     if(!name){ showToast('Escribe el nombre de quien recibe el equipo.','error'); return; }
+    const deliveredByName=(document.getElementById('ds-delivered-by')?.value||'').trim();
+    if(!deliveredByName){ showToast('Escribe el nombre de quien entrega el equipo.','error'); return; }
     const deliveryDateEl=document.getElementById('ds-delivery-date');
     const deliveryDate=deliveryDateEl?deliveryDateEl.value:'';
     if(!deliveryDate){ showToast('Escoge la fecha de entrega.','error'); return; }
@@ -7810,6 +7856,7 @@
     const q2 = q ? leonV2ComputeTotal(q).total : null;
     p.deliveryConfirmation = {
       receivedByName: name,
+      deliveredByName: deliveredByName,
       deliveryDate: deliveryDate,
       equipmentManualUrl: manualLink||null,
       paymentType: (q && q.paymentType) || 'Por definir',
@@ -7841,12 +7888,18 @@
     const w=window.open('','_blank');
     w.document.write(`<html><head><title>Hoja de Entrega ${esc(p.id)}</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#172033}h1{color:#0876c9}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}.head{display:flex;justify-content:space-between;border-bottom:3px solid #0876c9;padding-bottom:18px}.box{background:#f5f9fd;padding:16px;border-radius:10px;margin-top:16px}</style></head><body>
     <div class="head"><div>${leonV2DocLogoHtml()}<b>HOJA DE ENTREGA, GARANTÍA Y CONFIRMACIÓN DE PAGO</b><div>${esc(p.id)}</div></div><div><b>Fecha de firma</b><br>${esc(new Date(dc.confirmedAt).toLocaleString())}${dc.deliveryDate?`<br><b>Fecha de entrega</b><br>${esc(dc.deliveryDate)}`:''}</div></div>
+    ${leonV2RelatedPOsForProject(p).length?`<div class="box"><b>ORDEN${leonV2RelatedPOsForProject(p).length>1?'ES':''} DE COMPRA RELACIONADA${leonV2RelatedPOsForProject(p).length>1?'S':''}</b><br>${leonV2RelatedPOsForProject(p).map(po=>esc(po.id)+' — '+esc(po.supplierName||'proveedor sin nombre')).join(' · ')}</div>`:''}
     <div class="box"><b>CLIENTE / RECIBIDO POR</b><br>${esc(dc.receivedByName)}${p.clientName&&p.clientName!==dc.receivedByName?' ('+esc(p.clientName)+')':''}</div>
+    <div class="box"><b>ENTREGADO POR (LEON HOME SOLUTIONS)</b><br>${esc(dc.deliveredByName||dc.confirmedBy||'—')}</div>
     <div class="box"><b>MÉTODO DE PAGO CONFIRMADO</b><br>${esc(dc.paymentType)}${dc.paymentTotal!=null?' — Total: '+money(dc.paymentTotal):''}</div>
     ${dc.items&&dc.items.length?`<table><thead><tr><th>Equipo entregado</th><th>Cantidad</th><th>Garantía</th></tr></thead><tbody>${dc.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${i.warrantyYears?leonV2YearsLabel(i.warrantyYears):'—'}</td></tr>`).join('')}</tbody></table>`:''}
     ${dc.equipmentManualUrl?`<div class="box"><b>MANUAL DEL EQUIPO</b><br>${esc(dc.equipmentManualUrl)}</div>`:''}
     <div class="box">El firmante confirma haber recibido el/los equipo(s) arriba en buen estado, estar de acuerdo con la garantía de cada uno, y que el método de pago indicado es correcto.</div>
-    <div style="margin-top:50px">${dc.signatureDataUrl?`<img src="${dc.signatureDataUrl}" style="height:60px;display:block;border-bottom:1px solid #172033;padding-bottom:6px">`:''}<div style="margin-top:6px">Firma — ${esc(dc.receivedByName)}</div></div>
+    <div style="margin-top:50px;display:flex;justify-content:space-between;gap:30px">
+      <div style="flex:1">${dc.signatureDataUrl?`<img src="${dc.signatureDataUrl}" style="height:60px;display:block;border-bottom:1px solid #172033;padding-bottom:6px">`:'<div style="border-bottom:1px solid #172033;height:60px"></div>'}<div style="margin-top:6px">Firma del cliente — ${esc(dc.receivedByName)}</div></div>
+      <div style="flex:1;text-align:center">________________________<br>Entregado por — ${esc(dc.deliveredByName||dc.confirmedBy||'LEON Home Solutions')}</div>
+    </div>
+    ${leonV2DocFooterHtml()}
     <script>window.onload=()=>window.print()<\/script></body></html>`);
     w.document.close();
   };
@@ -8265,6 +8318,7 @@
       ${a.status==='Rechazada'&&a.rejectReason?`<div class="box" style="background:#fef2f2"><b class="h" style="color:#dc2626">Motivo de rechazo</b>${esc(a.rejectReason)}</div>`:''}
       <div class="box">Toda la información debe ser correcta, completa y verificable — será utilizada para preparar y procesar la solicitud de financiamiento.</div>
       <div class="box"><b class="h">Firma del cliente</b>${a.signature?`${esc(a.signature.signedByName||a.clientName||'')} — ${esc(new Date(a.signature.signedAt).toLocaleString())}<br>${a.signature.acceptedByPhone?`<span style="font-size:12px">Aceptada por llamada telefónica — certificado por <b>${esc(a.signature.phoneVerifiedBy||'')}</b></span>`:(a.signature.dataUrl?`<img src="${a.signature.dataUrl}" style="height:60px;display:block;margin-top:8px;border-bottom:1px solid #172033">`:'')}`:'Pendiente de firma del cliente.'}</div>
+      ${leonV2DocFooterHtml()}
       <script>window.onload=()=>window.print()<\/script></body></html>`);
     w.document.close();
   };
@@ -8283,6 +8337,7 @@
       <h3>Propuestas (${quotes.length})</h3>${quotes.length?`<table><thead><tr><th>ID</th><th>Fecha</th><th>Total</th><th>Estado</th></tr></thead><tbody>${quotes.map(q=>`<tr><td>${esc(q.id)}</td><td>${esc(q.createdAt||'')}</td><td>${money(leonV2ComputeTotal(q).total)}</td><td>${esc(q.status)}</td></tr>`).join('')}</tbody></table>`:'<p>Sin propuestas.</p>'}
       <h3>Solicitudes de crédito (${creditApps.length})</h3>${creditApps.length?`<table><thead><tr><th>Entidad</th><th>Fecha</th><th>Monto</th><th>Estado</th></tr></thead><tbody>${creditApps.map(a=>`<tr><td>${esc(a.entity||'')}</td><td>${esc(a.createdAt||'')}</td><td>${money(Number((a.financiamiento&&a.financiamiento.monto)||0))}</td><td>${esc(a.status)}</td></tr>`).join('')}</tbody></table>`:'<p>Sin solicitudes de crédito.</p>'}
       <h3>Proyecto(s) e instalación</h3>${projects.length?projects.map(p=>`<div class="box">${esc(p.id)} — ${esc(p.stage||'')}<br>Fecha de proyecto: ${esc((p.createdAt||'').slice(0,10))} · Fecha de instalación: ${p.installDate?esc(p.installDate):'sin definir'}</div>`).join(''):'<p>Sin proyecto de instalación.</p>'}
+      ${leonV2DocFooterHtml()}
       <script>window.onload=()=>window.print()<\/script></body></html>`);
     w.document.close();
   };
@@ -8751,7 +8806,12 @@
     document.getElementById('v2-price-discount').value=q.discount||0;
     document.getElementById('v2-price-install').value=q.installationFee||0;
     document.getElementById('v2-price-transport').value=q.transportFee||0;
-    document.getElementById('v2-price-tax').value=q.taxRate||0;
+    const savedTaxRate=(typeof q.taxRate==='number')?q.taxRate:11.5;
+    document.getElementById('v2-price-tax').value=savedTaxRate;
+    // Si la propuesta ya tenía guardada una tasa distinta al 11.5% estándar (de antes de este
+    // candado, o una exención real) se muestra desbloqueada para que se vea — nunca se esconde en
+    // silencio un valor que alguien ya guardó a propósito.
+    leonV2ToggleTaxOverride(Math.abs(savedTaxRate-11.5)>0.001);
     document.getElementById('v2-price-months').value=String(q.financingMonths||0);
     document.getElementById('v2-price-rate').value=q.financingRate||0;
     document.getElementById('v2-price-notes').value=q.notes||'';
@@ -8777,12 +8837,22 @@
   window.leonV2RenderPricingItemsSummary=function(){
     const box=document.getElementById('v2-pricing-items-summary'); if(!box)return;
     if(!v2PricingDraftItems.length){ box.innerHTML='<div class="text-slate-400">Sin productos — agrega al menos uno abajo.</div>'; return; }
-    box.innerHTML=v2PricingDraftItems.map((i,idx)=>`<div class="flex items-center justify-between gap-2 py-1${idx>0?' border-t border-slate-200 mt-1 pt-2':''}"><div class="flex-grow"><b>${esc(i.name)}</b> — ${money(i.price)} c/u</div><input type="number" min="1" value="${i.qty}" onchange="leonV2PricingSetItemQty(${idx}, this.value)" class="w-16 border border-slate-200 rounded-lg px-2 py-1 text-center"><div class="w-20 text-right font-bold">${money(i.price*i.qty)}</div>${v2PricingDraftItems.length>1?`<button type="button" onclick="leonV2PricingRemoveItem(${idx})" class="text-red-500 hover:text-red-700" title="Quitar"><i class="fa-solid fa-trash"></i></button>`:''}</div>`).join('');
+    box.innerHTML=v2PricingDraftItems.map((i,idx)=>`<div class="flex items-center justify-between gap-2 py-1${idx>0?' border-t border-slate-200 mt-1 pt-2':''}"><div class="flex-grow"><b>${esc(i.name)}</b></div><div class="flex items-center gap-1 text-[11px] text-slate-500 flex-none">$<input type="text" inputmode="decimal" value="${i.price}" oninput="leonV2SanitizeDecimalInput(this)" onchange="leonV2PricingSetItemPrice(${idx}, this.value)" title="Precio unitario — editable" class="w-20 border border-slate-200 rounded-lg px-2 py-1 text-right font-bold text-slate-800"><span>c/u</span></div><input type="number" min="1" value="${i.qty}" onchange="leonV2PricingSetItemQty(${idx}, this.value)" class="w-16 border border-slate-200 rounded-lg px-2 py-1 text-center"><div class="w-20 text-right font-bold">${money(i.price*i.qty)}</div>${v2PricingDraftItems.length>1?`<button type="button" onclick="leonV2PricingRemoveItem(${idx})" class="text-red-500 hover:text-red-700" title="Quitar"><i class="fa-solid fa-trash"></i></button>`:''}</div>`).join('');
   };
   window.leonV2PricingSetItemQty=function(idx, val){
     const n=Math.max(1, parseInt(val)||1);
     if(!v2PricingDraftItems[idx])return;
     v2PricingDraftItems[idx].qty=n;
+    leonV2RenderPricingItemsSummary();
+    leonV2RecalcPricingPreview();
+  };
+  // Pedido explícito del negocio: al editar una propuesta ya creada, el precio del equipo también
+  // debe poder ajustarse (antes solo se podía cambiar cantidad, descuento o IVU, nunca el precio
+  // base del propio producto) — ej. para honrar un precio especial puntual sin tocar el catálogo.
+  window.leonV2PricingSetItemPrice=function(idx, val){
+    const n=Math.max(0, Number(String(val).replace(/[^0-9.]/g,''))||0);
+    if(!v2PricingDraftItems[idx])return;
+    v2PricingDraftItems[idx].price=n;
     leonV2RenderPricingItemsSummary();
     leonV2RecalcPricingPreview();
   };
@@ -8813,11 +8883,22 @@
   // los meses, PCI/Cooperativa piden notas/tasa) y recalcula la vista previa al instante.
   window.leonV2PriceProviderChanged=function(){
     const provider=document.getElementById('v2-price-provider').value;
-    const isRateProvider=provider==='PCI'||provider==='Cooperativa';
+    const isRateProvider=provider==='PCI'||provider==='Cooperativa'||provider==='United';
     document.getElementById('v2-price-months-wrap').classList.toggle('hidden', provider==='Cash');
     document.getElementById('v2-price-notes-wrap').classList.toggle('hidden', !isRateProvider);
     if(!isRateProvider){ document.getElementById('v2-price-rate-wrap').classList.add('hidden'); document.getElementById('v2-price-rate-locked').classList.add('hidden'); }
     leonV2ApplyRateLockState();
+    leonV2RecalcPricingPreview();
+  };
+  // Candado del IVU: por defecto el 11.5% estándar de PR se muestra fijo (no editable), para que un
+  // clic de más en los botones +/- de al lado nunca vuelva a cambiar el impuesto sin que nadie lo
+  // decida a propósito (causa real de un error reportado: una propuesta terminó con ~13% de IVU en
+  // vez de 11.5% por un ajuste accidental). Solo se desbloquea si alguien pulsa "Usar otra tasa" a
+  // propósito (ej. una exención real), y queda igual de visible/editable que antes para ese caso.
+  window.leonV2ToggleTaxOverride=function(show){
+    document.getElementById('v2-price-tax-locked').classList.toggle('hidden', show);
+    document.getElementById('v2-price-tax-wrap').classList.toggle('hidden', !show);
+    if(!show){ document.getElementById('v2-price-tax').value='11.5'; }
     leonV2RecalcPricingPreview();
   };
   // La tasa real de interés (PCI/Cooperativa) es información interna del negocio — nunca la ve el
@@ -8835,7 +8916,7 @@
     // q.financingProvider todavía decía "Cash" hasta que se presionara Guardar.
     const providerSel=document.getElementById('v2-price-provider');
     const currentProvider=providerSel?providerSel.value:q.financingProvider;
-    const isRateProvider=currentProvider==='PCI'||currentProvider==='Cooperativa';
+    const isRateProvider=currentProvider==='PCI'||currentProvider==='Cooperativa'||currentProvider==='United';
     if(!isRateProvider) return;
     const isAdmin=!!(state.currentUser && state.currentUser.role==='Administrador');
     const notesVal=document.getElementById('v2-price-notes')?.value||'';
@@ -8878,7 +8959,7 @@
       discount:Number(document.getElementById('v2-price-discount').value)||0,
       installationFee:Number(document.getElementById('v2-price-install').value)||0,
       transportFee:Number(document.getElementById('v2-price-transport').value)||0,
-      taxRate:Number(document.getElementById('v2-price-tax').value)||0,
+      taxRate: document.getElementById('v2-price-tax-wrap').classList.contains('hidden') ? 11.5 : (Number(document.getElementById('v2-price-tax').value)||0),
       financingMonths:Number(document.getElementById('v2-price-months').value)||0,
       financingRate:Number(document.getElementById('v2-price-rate').value)||0
     };
@@ -8904,7 +8985,10 @@
     q.discount=Number(document.getElementById('v2-price-discount').value)||0;
     q.installationFee=Number(document.getElementById('v2-price-install').value)||0;
     q.transportFee=Number(document.getElementById('v2-price-transport').value)||0;
-    q.taxRate=Number(document.getElementById('v2-price-tax').value)||0;
+    // Igual que la tasa de interés: solo se guarda el valor del campo si de verdad está desbloqueado
+    // ahora mismo (se pulsó "Usar otra tasa") — si está oculto, se guarda el 11.5% estándar siempre,
+    // nunca un número que quedó en el input escondido por un clic accidental.
+    q.taxRate = document.getElementById('v2-price-tax-wrap').classList.contains('hidden') ? 11.5 : (Number(document.getElementById('v2-price-tax').value)||0);
     // Mismo límite real de PCI que ya se aplica en la propuesta pública (leonV2SubmitClient) — antes
     // esta ruta interna (CPQ) no lo revisaba, así que cambiar el proveedor a PCI aquí podía dejar
     // pasar en silencio una solicitud que de todos modos PCI nunca aprobaría.
@@ -8916,7 +9000,7 @@
       }
     }
     q.financingProvider=newProvider;
-    if(q.financingProvider==='PCI'||q.financingProvider==='Cooperativa'){
+    if(q.financingProvider==='PCI'||q.financingProvider==='Cooperativa'||q.financingProvider==='United'){
       q.notes=(document.getElementById('v2-price-notes').value||'').trim();
     }
     if(q.financingProvider!=='Sunrun'){
@@ -8924,7 +9008,7 @@
       // La tasa solo se actualiza si el campo está de verdad desbloqueado ahora mismo (Administrador
       // + "mostrar" en las notas) — si está oculto, se deja la tasa que ya tenía la propuesta en vez
       // de leer el valor del input escondido (que puede no reflejar una decisión real de nadie).
-      if((q.financingProvider==='PCI'||q.financingProvider==='Cooperativa') && !document.getElementById('v2-price-rate-wrap').classList.contains('hidden')){
+      if((q.financingProvider==='PCI'||q.financingProvider==='Cooperativa'||q.financingProvider==='United') && !document.getElementById('v2-price-rate-wrap').classList.contains('hidden')){
         q.financingRate=Number(document.getElementById('v2-price-rate').value)||0;
       }
     }
@@ -9302,6 +9386,7 @@
         <div style="flex:1;text-align:center">________________________<br>Autorizado por — LEON Home Solutions</div>
         <div style="flex:1;text-align:center">________________________<br>Recibido / Conforme — Proveedor</div>
       </div>
+      ${leonV2DocFooterHtml()}
     </div>`;
   }
   // Encabezado de marca compartido por TODO documento oficial de la empresa (propuestas, órdenes de
@@ -9316,12 +9401,29 @@
     const nameSize = Math.max(14, Math.round(px*0.48));
     return `${img}<div style="font-size:${nameSize}px;font-weight:900;color:#0a1a2e;line-height:1.15">LEON HOME SOLUTIONS</div>`;
   }
+  // Pie compartido por todo documento oficial: enlace del sitio y teléfono de la empresa, en vez de
+  // dejar que lo único que identifique la página impresa sea la línea gris que el propio navegador
+  // agrega sola al imprimir (fecha/título/"about:blank"/número de página) — esa línea del navegador
+  // no se puede quitar desde el código de la página (es una preferencia del diálogo de impresión,
+  // casilla "Encabezados y pies de página"), así que en vez de pelear contra eso, el documento trae
+  // su propio pie de verdad con los datos de contacto reales de la empresa.
+  function leonV2DocFooterHtml(){
+    return `<div style="margin-top:36px;padding-top:12px;border-top:1px solid #e5e9f0;text-align:center;font-size:10px;color:#94a3b8">LEON Home Solutions · <a href="https://leonhomesolutionsllc.com" style="color:#0574d6;text-decoration:none">leonhomesolutionsllc.com</a> · 787-777-1335</div>`;
+  }
   // Bloque compartido de Términos y Condiciones — mismo texto (editable en Configuración) impreso
   // al final de la Orden de Compra y de la Propuesta, para que ambos documentos sean consistentes.
+  // Reporte real: en el PDF de Propuesta, los Términos y Condiciones se imprimían pegados debajo del
+  // TOTAL, en lo que quedara de espacio de esa misma página — el navegador los cortaba a mitad de un
+  // punto de la lista al pasar a la página 2, lo cual se veía como un error. Pedido explícito del
+  // cliente: que los Términos y Condiciones siempre empiecen en una página aparte. "page-break-before"
+  // (más su alias moderno "break-before") los manda limpio al tope de la siguiente hoja al imprimir o
+  // guardar como PDF — funciona en el navegador real aunque esta vista previa en pantalla no lo marque.
+  // Se usa este MISMO bloque tanto en la Propuesta como en la Orden de Compra (una sola función, un
+  // solo lugar que arreglar) — antes la Propuesta tenía su propio HTML de términos por separado.
   function leonV2LegalTermsBlockHtml(){
     const txt=(state.legalTerms||'').trim();
     if(!txt) return '';
-    return `<div style="margin-top:24px;padding-top:14px;border-top:1px solid #e5e9f0;font-size:10px;color:#475569;line-height:1.6"><div style="font-weight:800;color:#64748b;text-transform:uppercase;font-size:10px;margin-bottom:6px">Términos y Condiciones</div><div style="white-space:pre-line">${esc(txt)}</div></div>`;
+    return `<div style="page-break-before:always;break-before:page;padding-top:18px;font-size:11px;color:#475569;line-height:1.65">${leonV2DocLogoHtml(32)}<div style="font-weight:900;color:#0a1a2e;text-transform:uppercase;font-size:14px;margin:16px 0 10px;border-bottom:2px solid #e5e9f0;padding-bottom:8px">Términos y Condiciones</div><div style="white-space:pre-line">${esc(txt)}</div></div>`;
   }
   // Mismo patrón que el resto del sistema para "PDF": ventana nueva + window.print() del navegador,
   // sin librerías (ver nota junto a V2_HEAVY_PHOTO_FIELDS más abajo, "PDFs se generan con window.print()").
@@ -9416,6 +9518,7 @@
     ${leonV2DocLogoHtml(48)}
     <div style="font-size:11px;color:#888;margin:4px 0 10px">Catálogo de equipos — generado ${new Date().toLocaleDateString()}</div>
     ${catBlocks}
+    ${leonV2DocFooterHtml()}
     <script>window.onload=()=>window.print()<\/script>
     </body></html>`);
     w.document.close();
@@ -10749,6 +10852,7 @@
         <tbody>${paid.length?paid.map(c=>`<tr><td style="padding:6px 4px;border-bottom:1px solid #eee;font-size:12px">${fmt(c.paidAt)}</td><td style="padding:6px 4px;border-bottom:1px solid #eee;font-size:12px">${fmt(c.quoteId)}</td><td style="padding:6px 4px;border-bottom:1px solid #eee;font-size:12px">${leonV2CommissionTypeLabel(c)}</td><td style="padding:6px 4px;border-bottom:1px solid #eee;font-size:12px;text-align:right">${money(c.amount)}</td></tr>`).join(''):'<tr><td colspan="4" style="padding:10px 4px;color:#999;font-size:12px">Sin pagos registrados en '+year+'.</td></tr>'}</tbody>
       </table>
       <div style="text-align:right;margin-top:10px;font-size:14px"><b>Total pagado en ${year}: ${money(total)}</b></div>
+      ${leonV2DocFooterHtml()}
     </div>`;
   }
   window.leonV2Print480ForVendor=function(userId, year){
@@ -11428,6 +11532,7 @@
     <p class="note">Este documento resume la información del contrato, cláusulas, permisos y términos de pago acordados. Firmarlo confirma que el empleado revisó y acepta lo anterior.${c.clausesAcceptedAt?' Cláusulas aceptadas el '+esc(new Date(c.clausesAcceptedAt).toLocaleDateString())+'.':''}</p>
     <div class="sig"><div>${c.signatureDataUrl?`<img src="${c.signatureDataUrl}" style="height:50px;display:block;margin-bottom:4px">`:''}Firma del empleado — ${fmt(u.name)}${c.signedAt?' · '+esc(new Date(c.signedAt).toLocaleDateString()):''}</div><div>Firma de LEON Solutions</div></div>
     <div class="sig"><div>Fecha</div><div>Fecha</div></div>
+    ${leonV2DocFooterHtml()}
     <script>window.onload=()=>window.print()<\/script>
     </body></html>`);
     w.document.close();
