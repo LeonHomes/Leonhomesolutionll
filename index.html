@@ -166,6 +166,36 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
         body { font-family: 'Inter', sans-serif; background: #f6faff; }
 
+        /* ===== Catálogo público — tarjeta compacta (Opción A) =====
+           Clamp de texto escrito en CSS plano (no como utilidad de Tailwind): el Play CDN no siempre
+           genera line-clamp-N para nodos pintados por JS después de la carga inicial, así que esto
+           nunca puede depender de esa utilidad para de verdad recortar el texto. */
+        .prod-name-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+        .prod-detail-link { font-size: 10px; font-weight: 800; color: var(--c-brand-600, #0574d6); display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; cursor: pointer; background: none; border: none; padding: 0; }
+        .prod-detail-link:hover { text-decoration: underline; }
+        /* Contenedor de la portada — en CSS plano, no como utilidad de Tailwind (.relative/.overflow-hidden/.h-28),
+           para que el recorte y el "position:relative" de los slides absolutos NUNCA dependan de que el
+           CDN de Tailwind haya terminado de generar esas utilidades (ya vimos con line-clamp-2 que no
+           siempre pasa con nodos pintados por JS). Los valores de alto calzan con h-28/sm:h-48. */
+        .prod-media-box { position: relative; overflow: hidden; height: 112px; }
+        @media (min-width: 640px) { .prod-media-box { height: 192px; } }
+        /* Carrusel de portada: todas las fotos/el video apiladas una sobre otra; solo la .is-active
+           se ve. Un solo intervalo global (ver leonV2StartCatalogCarousel) las va alternando. */
+        .prod-carousel { position: absolute; inset: 0; }
+        .prod-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; }
+        .prod-slide.is-active { opacity: 1; }
+        .prod-slide img { width: 100%; height: 100%; object-fit: cover; }
+        .prod-slide-video { background: linear-gradient(135deg,#0a0f1a,#025fae); display: flex; align-items: center; justify-content: center; }
+        .prod-slide-video i { font-size: 26px; color: #fff; opacity: .9; }
+        .prod-dots { position: absolute; bottom: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; z-index: 2; }
+        .prod-dot { width: 5px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.55); transition: background .3s, width .3s; }
+        .prod-dot.is-active { background: #fff; width: 12px; }
+        .prod-badge-banner { position: absolute; top: 0; left: 0; right: 0; z-index: 3; text-align: center; font-size: 9px; font-weight: 900; letter-spacing: .06em; padding: 3px 4px; color: #fff; text-transform: uppercase; }
+        .prod-badge-preorder { background: linear-gradient(90deg,#f59e0b,#f97316); }
+        .prod-badge-oferta { background: linear-gradient(90deg,#e11d48,#f43f5e); }
+        .prod-badge-combo { background: linear-gradient(90deg,#7c3aed,#4f46e5); }
+        @media (max-width: 639px) { .prod-badge-banner { font-size: 7.5px; padding: 2px 3px; } }
+
         ::-webkit-scrollbar { width: 10px; }
         ::-webkit-scrollbar-track { background: #eef6ff; }
         ::-webkit-scrollbar-thumb { background: #83cdff; border-radius: 6px; }
@@ -887,6 +917,19 @@
                         <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-800" title="Ej. baterías solares — no llevan IVU. El impuesto de la propuesta se calcula excluyendo estos equipos."><input type="checkbox" id="prod-tax-exempt" class="w-4 h-4 accent-emerald-600"> Exento de IVU (ej. baterías solares)</label>
                     </div>
                     <div class="bg-brand-50/60 p-3 rounded-lg border border-brand-100">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Sello / distintivo en el catálogo público</label>
+                        <select id="prod-badge" onchange="toggleProdBadgeFields()" class="glass-select w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
+                            <option value="">Ninguno</option>
+                            <option value="preorder">Pre-Order</option>
+                            <option value="oferta">En Oferta</option>
+                            <option value="combo">Combo</option>
+                        </select>
+                        <div id="prod-badge-text-wrap" class="hidden mt-2">
+                            <input type="text" id="prod-badge-text" maxlength="24" placeholder="Texto del sello (opcional, ej. 'OFERTA -15%')" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-xs">
+                        </div>
+                        <p id="prod-badge-combo-hint" class="hidden text-[10px] text-brand-600 mt-1.5"><i class="fa-solid fa-circle-info mr-1"></i>El sello "Combo" solo avisa visualmente. Si este combo en realidad agrupa (y descuenta inventario de) varios equipos del catálogo, créalo abajo en "Variantes del Equipo" marcando qué productos incluye.</p>
+                    </div>
+                    <div class="bg-brand-50/60 p-3 rounded-lg border border-brand-100">
                         <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2" title="Ej. Sunrun solo financia su propia gama de equipos certificados — una batería que no sea de esa gama (ej. Franklin WH) solo se puede pagar por Cooperativa o Cash.">Financiamientos compatibles con este equipo</label>
                         <div class="flex items-center gap-3 flex-wrap text-sm font-semibold text-slate-800">
                             <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="prod-fin-Cash" checked class="w-4 h-4 accent-brand-600"> Cash</label>
@@ -1176,6 +1219,23 @@
             // "activeSalesThreshold": ventas propias que un supervisor debe cerrar en el mes para
             // seguir cobrando el override de su equipo ese mes — si no, "pierde la parte gerencial".
             commissionRules: { direct: 10, levels: [{ level: 1, percent: 5 }, { level: 2, percent: 2 }], flatLevels: [{ level: 1, amount: 50 }, { level: 2, amount: 25 }], activeSalesThreshold: 4 },
+            // Términos y condiciones legales — un solo texto compartido que se imprime tanto en el
+            // PDF de Propuestas como en el de Órdenes de Compra (pedido real: una hoja con garantías
+            // por tipo de equipo y condiciones generales, editable por el administrador sin tocar
+            // código — ver renderSettings -> leonV2SaveLegalTerms. Sincroniza como meta/legalTerms.
+            legalTerms: "GARANTÍA POR TIPO DE EQUIPO\n"
+              + "• Sistema Fotovoltaico (paneles e inversor): 12 años de garantía de fábrica sobre el equipo, más 5 años de garantía de instalación y mano de obra por parte de LEON Home Solutions.\n"
+              + "• Plantas eléctricas y Power Stations portátiles (baterías): garantía de fábrica según las especificaciones de cada modelo, detalladas en su ficha técnica y en la propuesta.\n"
+              + "• Sellado de Techo: de 1 a 3 años de garantía, según el alcance y los materiales del trabajo acordado — el detalle exacto se indica en la propuesta de cada cliente.\n"
+              + "• Calentadores y Suavizadores de Agua: 5 años de garantía de fábrica.\n\n"
+              + "CONDICIONES GENERALES\n"
+              + "1. La garantía cubre defectos de fabricación y de instalación bajo uso normal. No cubre daños causados por mal uso, negligencia, manipulación por personal no autorizado, eventos de fuerza mayor (huracanes, inundaciones, rayos) ni desgaste natural del equipo.\n"
+              + "2. Si el cliente daña el equipo por mal uso o manipulación indebida, la garantía queda anulada de inmediato y cualquier reparación o reemplazo correrá por cuenta del cliente.\n"
+              + "3. La instalación debe ser realizada o supervisada por personal autorizado de LEON Home Solutions; una instalación o modificación posterior por terceros no autorizados anula la garantía de instalación.\n"
+              + "4. Los tiempos de entrega e instalación son estimados y están sujetos a disponibilidad de equipo, condiciones de permisología y factores climáticos fuera de nuestro control.\n"
+              + "5. Esta propuesta/orden es válida por 30 días a partir de su fecha de emisión, salvo que se indique lo contrario, y está sujeta a validación comercial y de financiamiento final.\n"
+              + "6. El pago se realiza según el método y calendario acordado con su consultor. Cualquier cancelación después de iniciado el pedido de equipo puede estar sujeta a cargos por materiales ya ordenados.\n\n"
+              + "Para preguntas sobre su garantía o estos términos, comuníquese con LEON Home Solutions.",
             // Ledger real de comisiones — una entrada por (venta aceptada × beneficiario). Se genera
             // una sola vez al aceptar la propuesta, con una copia de las reglas vigentes en ese
             // momento, para que cambiar el % después no reescriba pagos ya calculados.
@@ -1425,15 +1485,26 @@
                 // Antes tenía la clase tilt-3d (rotación 3D siguiendo el mouse, tipo hoja moviéndose) —
                 // se quitó a pedido: ahora solo queda el levantamiento + sombra al pasar el mouse.
                 card.className = "bg-white rounded-2xl overflow-hidden border border-brand-100 shadow-sm hover:shadow-glass-xl transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between group";
+                const badgeHtml = leonV2ProductBadgeHtml(prod);
+                const media = leonV2ProductMediaList(prod);
+                const pillTopClass = badgeHtml ? 'top-[15px] sm:top-[19px]' : 'top-1.5 sm:top-3';
                 card.innerHTML = `
                     <div>
-                        <div class="relative h-28 sm:h-48 bg-brand-50 overflow-hidden">
-                            <img src="${prod.image}" alt="${prod.name}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700 ${prod.agotado ? 'prod-agotado' : ''}">
-                            <div class="absolute inset-0 bg-gradient-to-t from-ink-950/70 to-transparent"></div>
-                            <span class="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 bg-white/90 backdrop-blur text-brand-700 border border-brand-100 text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full uppercase tracking-wider">${prod.category}</span>
-                            ${prod.agotado ? `<span class="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-red-600 text-white text-[8px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full tracking-wider">Agotado</span>` : `<span class="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-ink-900 text-brand-300 text-[8px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full tracking-wider">${prod.code || ''}</span>`}
+                        <div class="prod-media-box relative h-28 sm:h-48 bg-brand-50 overflow-hidden">
+                            ${badgeHtml}
+                            <div class="prod-carousel" data-prod-media="${prod.id}">${media.map((m, i) => m.type === 'video'
+                                ? `<div class="prod-slide prod-slide-video${i === 0 ? ' is-active' : ''}" data-idx="${i}"><i class="fa-solid fa-circle-play"></i></div>`
+                                : `<div class="prod-slide${i === 0 ? ' is-active' : ''}" data-idx="${i}"><img src="${m.url}" alt="${leonV2EscHtml(prod.name)}" class="${prod.agotado ? 'prod-agotado' : ''}"></div>`
+                            ).join('')}</div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-ink-950/60 to-transparent pointer-events-none"></div>
+                            <span class="absolute ${pillTopClass} left-1.5 sm:left-3 bg-white/90 backdrop-blur text-brand-700 border border-brand-100 text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full uppercase tracking-wider z-[2]">${prod.category}</span>
+                            ${prod.agotado ? `<span class="absolute ${pillTopClass} right-1.5 sm:right-3 bg-red-600 text-white text-[8px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full tracking-wider z-[2]">Agotado</span>` : `<span class="absolute ${pillTopClass} right-1.5 sm:right-3 bg-ink-900 text-brand-300 text-[8px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full tracking-wider z-[2]">${prod.code || ''}</span>`}
+                            ${media.length > 1 ? `<div class="prod-dots">${media.map((m, i) => `<span class="prod-dot${i === 0 ? ' is-active' : ''}"></span>`).join('')}</div>` : ''}
                         </div>
-                        <div class="p-3 sm:p-6"><h3 class="font-bold text-slate-900 text-xs sm:text-base leading-snug mb-1 sm:mb-2 line-clamp-2">${prod.name}</h3><p class="hidden sm:block text-xs text-slate-500 line-clamp-2 leading-relaxed">${prod.desc}</p></div>
+                        <div class="p-3 sm:p-6 pb-2 sm:pb-3">
+                            <h3 class="font-bold text-slate-900 text-xs sm:text-base leading-snug prod-name-clamp">${prod.name}</h3>
+                            <button type="button" onclick="window.leonV2OpenProduct('${prod.id}')" class="prod-detail-link"><i class="fa-solid fa-circle-info"></i> Ver detalle / video</button>
+                        </div>
                     </div>
                     <div class="p-3 sm:p-6 pt-0 flex items-center justify-between border-t border-brand-50 mt-2">
                         <div><span class="text-[7px] sm:text-[9px] text-brand-600 font-black uppercase tracking-widest block mb-0.5">${prod.roofSealing && prod.roofSealing.enabled ? 'Desde (por pie²)' : 'Precio Base'}</span><span class="text-sm sm:text-xl font-black text-slate-900">$${prod.price.toLocaleString()}${prod.roofSealing && prod.roofSealing.enabled ? '<span class="text-xs font-bold text-slate-400">/pie²</span>' : ''}</span></div>
@@ -1447,7 +1518,59 @@
                 grid.appendChild(card);
             });
             initTilt();
+            leonV2StartCatalogCarousel();
             if (loadMoreWrap) loadMoreWrap.classList.toggle('hidden', pageSlice.length >= filtered.length);
+        }
+        // Mini-escape local: este script "clásico" (no el IIFE v2) no tiene su propio helper esc()
+        // todavía — se usa aquí para no depender de una variable interna de otro scope.
+        function leonV2EscHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c])); }
+        // Portada + galería + video de un producto, en un solo arreglo ordenado — misma fuente de
+        // datos que usa el carrusel grande del detalle (leonV2OpenProduct), para que lo que rota en
+        // la tarjeta chiquita del catálogo sea exactamente lo mismo que hay "adentro".
+        function leonV2ProductMediaList(prod) {
+            const media = [];
+            if (prod.image) media.push({ type: 'image', url: prod.image });
+            (Array.isArray(prod.images) ? prod.images : []).forEach(u => { if (u) media.push({ type: 'image', url: u }); });
+            if (prod.video) media.push({ type: 'video', url: prod.video });
+            if (!media.length) media.push({ type: 'image', url: '' });
+            return media;
+        }
+        // Banda de sello (Pre-Order / En Oferta / Combo) sobre la portada de la tarjeta — editable
+        // por producto desde Catálogo -> Editar equipo -> "Sello / distintivo en el catálogo público".
+        function leonV2ProductBadgeHtml(prod) {
+            if (!prod.badge) return '';
+            const labels = { preorder: 'Pre-Order', oferta: 'En Oferta', combo: 'Combo' };
+            const cls = { preorder: 'prod-badge-preorder', oferta: 'prod-badge-oferta', combo: 'prod-badge-combo' };
+            const text = (prod.badgeText && prod.badgeText.trim()) || labels[prod.badge] || '';
+            if (!text || !cls[prod.badge]) return '';
+            return `<div class="prod-badge-banner ${cls[prod.badge]}">${leonV2EscHtml(text)}</div>`;
+        }
+        // Un solo intervalo global para TODAS las tarjetas del catálogo público — en vez de un
+        // setInterval por tarjeta (que se iría acumulando y multiplicando cada vez que se repinta el
+        // grid al filtrar/cargar más). Se pausa por tarjeta mientras el mouse está encima, para que el
+        // cliente pueda detenerse a mirar una foto sin que cambie sola.
+        function leonV2StartCatalogCarousel() {
+            if (window.__leonV2CatalogCarouselStarted) return;
+            window.__leonV2CatalogCarouselStarted = true;
+            setInterval(() => {
+                document.querySelectorAll('.prod-carousel').forEach(track => {
+                    const card = track.closest('.group');
+                    if (card && card.matches(':hover')) return;
+                    const slides = track.querySelectorAll('.prod-slide');
+                    if (slides.length <= 1) return;
+                    let curIdx = 0;
+                    slides.forEach((s, i) => { if (s.classList.contains('is-active')) curIdx = i; });
+                    const nextIdx = (curIdx + 1) % slides.length;
+                    slides[curIdx].classList.remove('is-active');
+                    slides[nextIdx].classList.add('is-active');
+                    const dotsWrap = track.parentElement ? track.parentElement.querySelector('.prod-dots') : null;
+                    if (dotsWrap) {
+                        const dots = dotsWrap.querySelectorAll('.prod-dot');
+                        dots.forEach(d => d.classList.remove('is-active'));
+                        if (dots[nextIdx]) dots[nextIdx].classList.add('is-active');
+                    }
+                });
+            }, 2800);
         }
 
         function loadMoreProducts() {
@@ -1983,6 +2106,7 @@
                             <span class="text-[9px] text-slate-500 uppercase border border-slate-200 px-1.5 py-0.5 rounded">${p.category}</span>
                             <span class="text-[9px] uppercase border px-1.5 py-0.5 rounded ${(p.stock || 0) <= 5 ? 'text-red-600 border-red-200' : 'text-slate-500 border-slate-200'}"><i class="fa-solid fa-cubes mr-0.5"></i>${p.stock || 0} en stock</span>
                             ${p.agotado ? `<span class="text-[9px] text-red-600 uppercase border border-red-200 px-1.5 py-0.5 rounded">Agotado</span>` : ''}
+                            ${p.badge ? `<span class="text-[9px] uppercase px-1.5 py-0.5 rounded text-white ${p.badge === 'preorder' ? 'bg-amber-500' : (p.badge === 'oferta' ? 'bg-rose-600' : 'bg-indigo-600')}">${(p.badgeText && p.badgeText.trim()) || (p.badge === 'preorder' ? 'Pre-Order' : (p.badge === 'oferta' ? 'En Oferta' : 'Combo'))}</span>` : ''}
                             ${p.oculto ? `<span class="text-[9px] text-slate-500 uppercase border border-slate-200 px-1.5 py-0.5 rounded"><i class="fa-solid fa-eye-slash"></i> Oculto</span>` : ''}
                             ${(Array.isArray(p.compatibleFinancing) && p.compatibleFinancing.length && p.compatibleFinancing.indexOf('Sunrun') === -1) ? `<span class="text-[9px] text-amber-700 uppercase border border-amber-200 bg-amber-50 px-1.5 py-0.5 rounded" title="Este equipo no se puede financiar por Sunrun"><i class="fa-solid fa-ban mr-0.5"></i>No Sunrun</span>` : ''}
                             ${(Array.isArray(p.images) && p.images.length) ? `<span class="text-[9px] text-slate-500 uppercase border border-slate-200 px-1.5 py-0.5 rounded"><i class="fa-solid fa-images mr-0.5"></i>+${p.images.length} foto${p.images.length===1?'':'s'}</span>` : ''}
@@ -2021,6 +2145,9 @@
                 document.getElementById('prod-agotado').checked = !!p.agotado;
                 document.getElementById('prod-oculto').checked = !!p.oculto;
                 document.getElementById('prod-tax-exempt').checked = !!p.taxExempt;
+                document.getElementById('prod-badge').value = p.badge || '';
+                document.getElementById('prod-badge-text').value = p.badgeText || '';
+                toggleProdBadgeFields();
                 // Sin restricción guardada (productos viejos o nunca tocados) = las 5 casillas
                 // marcadas, igual que el default de un producto nuevo — nunca se rompe retroactivamente.
                 (function(){
@@ -2062,6 +2189,7 @@
                 document.getElementById('prod-roofseal-warranty').value = '';
                 document.getElementById('prod-roofseal-materials').value = '';
                 toggleRoofSealFields();
+                toggleProdBadgeFields();
             }
             renderProdExtraImagesList();
             renderProdVariantsList();
@@ -2075,6 +2203,15 @@
         // cambia cómo se INTERPRETA ese número (fijo vs. por pie²) en el resto del sistema. Por eso
         // aquí también se cambia la ETIQUETA del campo y se muestra una advertencia — para no repetir
         // el error de escribir un precio fijo (ej. 350) donde el sistema espera $/pie² (ej. 3.50).
+        // Muestra el campo de texto personalizado del sello solo cuando hay un tipo elegido — y el
+        // aviso de "créalo con Variantes" solo cuando el tipo elegido es específicamente "Combo".
+        function toggleProdBadgeFields() {
+            const val = document.getElementById('prod-badge').value;
+            const textWrap = document.getElementById('prod-badge-text-wrap');
+            const comboHint = document.getElementById('prod-badge-combo-hint');
+            if (textWrap) textWrap.classList.toggle('hidden', !val);
+            if (comboHint) comboHint.classList.toggle('hidden', val !== 'combo');
+        }
         function toggleRoofSealFields() {
             const isRoofSeal = document.getElementById('prod-roofseal-enabled').checked;
             const box = document.getElementById('prod-roofseal-fields');
@@ -2110,6 +2247,10 @@
                 agotado: document.getElementById('prod-agotado').checked,
                 oculto: document.getElementById('prod-oculto').checked,
                 taxExempt: document.getElementById('prod-tax-exempt').checked,
+                // Sello visual del catálogo público (Pre-Order / En Oferta / Combo) — ver renderProducts
+                // y leonV2ProductBadgeHtml. badgeText opcional reemplaza la etiqueta por defecto de cada tipo.
+                badge: document.getElementById('prod-badge').value || '',
+                badgeText: document.getElementById('prod-badge-text').value.trim() || '',
                 // Si las 5 casillas quedan marcadas se guarda null (= "sin restricción", compatible
                 // con cualquier proveedor futuro también) en vez de un array redundante con los 5.
                 compatibleFinancing: (function(){
@@ -5977,7 +6118,7 @@
 
   const FB_LIST_COLLECTIONS = ['categories','products','users','quotes','quotesHistory','clients','trash','commissions','tickets','projects','followupTasks','properties','roofAssessments','employeeInvites','creditApps','purchaseOrders'];
   const FB_LOG_COLLECTIONS = ['auditLog','securityLog'];
-  const FB_META_DOCS = ['siteContent','commissionRules','pipelineStatuses','ticketStatuses','projectStages','loginLockouts','callQuestions','caseCounter','leadStatuses','googleCalendarClientId','themeColors'];
+  const FB_META_DOCS = ['siteContent','commissionRules','pipelineStatuses','ticketStatuses','projectStages','loginLockouts','callQuestions','caseCounter','leadStatuses','googleCalendarClientId','themeColors','legalTerms'];
   let fbApplyingRemote = false; // true mientras aplicamos un cambio QUE YA VINO de Firestore, para no reenviarlo
 
   // Firestore rechaza cualquier documento de más de ~1MB. Fotos/videos grandes (base64) pueden
@@ -6918,7 +7059,7 @@
   // Detalle del plan de Sellado de Techo asociado a una propuesta (si alguno de sus items viene de
   // la calculadora/asistente de Sellado de Techo) — usado tanto en el PDF como en el portal.
   function leonV2RoofSealPlanInfo(q){ const it=(q.items||[]).find(i=>i.roofSealingPlan); return it?it.roofSealingPlan:null; }
-  window.leonV2PrintProposalById=id=>{const q=findQuoteAnywhere(id);if(!q)return;const t=leonV2ComputeTotal(q);const rs=leonV2RoofSealPlanInfo(q);const w=window.open('','_blank');w.document.write(`<html><head><title>Propuesta ${esc(q.id)}</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#172033}h1{color:#0876c9}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}img{width:80px;height:60px;object-fit:contain} .total{font-size:22px;font-weight:800;text-align:right;margin-top:20px}.head{display:flex;justify-content:space-between;border-bottom:3px solid #0876c9;padding-bottom:18px}.box{background:#f5f9fd;padding:16px;border-radius:10px;margin-top:20px}.breakdown td{padding:6px 0;border:none}</style></head><body><div class="head"><div><h1>LEON HOME SOLUTIONS</h1><b>PROPUESTA COMERCIAL</b><div>${esc(q.id)}</div></div><div><b>Fecha</b><br>${esc(q.createdAt||'')}</div></div><div class="box"><b>CLIENTE</b><br>${esc(q.clientName)}<br>${esc(q.clientCompany||'')}<br>${esc(q.clientEmail||'')} · ${esc(q.clientPhone||'')}</div><div class="box"><b>CONSULTOR</b><br>${esc(q.vendorName||'Asignación pendiente')}<br>Origen: ${esc(q.origin||'')}</div>${rs?`<div class="box"><b>DETALLE DEL PLAN DE SELLADO DE TECHO</b><br>Área a sellar: <b>${rs.sqft.toLocaleString('en-US')} ft²</b> · Precio: <b>${money(rs.pricePerFt2)}/ft²</b>${rs.warrantyYears?' · Garantía: <b>'+leonV2YearsLabel(rs.warrantyYears)+'</b>':''}${rs.materials?'<br>Materiales/incluye: '+esc(rs.materials):''}</div>`:''}<table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>${q.items.map(i=>`<tr><td><img src="${esc(i.image||'')}" onerror="this.style.display='none'"> ${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><table class="breakdown"><tbody><tr><td>Subtotal</td><td style="text-align:right">${money(t.subtotal)}</td></tr>${t.discount?`<tr><td>Descuento</td><td style="text-align:right">-${money(t.discount)}</td></tr>`:''}${t.install?`<tr><td>Instalación</td><td style="text-align:right">${money(t.install)}</td></tr>`:''}${t.transport?`<tr><td>Transporte</td><td style="text-align:right">${money(t.transport)}</td></tr>`:''}${t.exemptSubtotal?`<tr><td>Exento de IVU (equipos marcados como exentos)</td><td style="text-align:right">${money(t.exemptSubtotal)}</td></tr>`:''}${t.tax?`<tr><td>Impuesto (IVU)</td><td style="text-align:right">${money(t.tax)}</td></tr>`:''}</tbody></table><div class="total">TOTAL: ${money(t.total)}</div>${leonV2PrintFinancingBlock(q,t)}<div class="box">Condiciones: propuesta sujeta a disponibilidad, validación comercial y condiciones de financiación. Vigencia configurable por administración.</div>${q.acceptance?`<div class="box" style="background:#ecfdf5"><b>ACEPTACIÓN DIGITAL</b><br>${esc(q.acceptance.name)} — ${esc(new Date(q.acceptance.acceptedAt).toLocaleString())}<br>${q.acceptance.acceptedByPhone?`<span style="font-size:12px">Aceptada por llamada telefónica — certificado por <b>${esc(q.acceptance.phoneVerifiedBy||'')}</b></span><br>`:(q.acceptance.signatureDataUrl?`<img src="${q.acceptance.signatureDataUrl}" style="height:50px;margin-top:6px;display:block">`:'')}<span style="font-size:11px;color:#555">${q.acceptance.acceptedByPhone?'Aceptación verbal por teléfono, certificada por un empleado — no hay firma trazada.':'Firma trazada a mano por la persona (no es un proveedor certificado con validez legal notarial).'}</span></div>`:''}<div style="margin-top:70px;display:flex;justify-content:space-between"><div>________________________<br>Cliente</div><div>________________________<br>Consultor</div></div><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
+  window.leonV2PrintProposalById=id=>{const q=findQuoteAnywhere(id);if(!q)return;const t=leonV2ComputeTotal(q);const rs=leonV2RoofSealPlanInfo(q);const w=window.open('','_blank');w.document.write(`<html><head><title>Propuesta ${esc(q.id)}</title><style>body{font-family:Arial,sans-serif;padding:40px;color:#172033}h1{color:#0876c9}table{width:100%;border-collapse:collapse;margin-top:20px}th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}img{width:80px;height:60px;object-fit:contain} .total{font-size:22px;font-weight:800;text-align:right;margin-top:20px}.head{display:flex;justify-content:space-between;border-bottom:3px solid #0876c9;padding-bottom:18px}.box{background:#f5f9fd;padding:16px;border-radius:10px;margin-top:20px}.breakdown td{padding:6px 0;border:none}</style></head><body><div class="head"><div><h1>LEON HOME SOLUTIONS</h1><b>PROPUESTA COMERCIAL</b><div>${esc(q.id)}</div></div><div><b>Fecha</b><br>${esc(q.createdAt||'')}</div></div><div class="box"><b>CLIENTE</b><br>${esc(q.clientName)}<br>${esc(q.clientCompany||'')}<br>${esc(q.clientEmail||'')} · ${esc(q.clientPhone||'')}</div><div class="box"><b>CONSULTOR</b><br>${esc(q.vendorName||'Asignación pendiente')}<br>Origen: ${esc(q.origin||'')}</div>${rs?`<div class="box"><b>DETALLE DEL PLAN DE SELLADO DE TECHO</b><br>Área a sellar: <b>${rs.sqft.toLocaleString('en-US')} ft²</b> · Precio: <b>${money(rs.pricePerFt2)}/ft²</b>${rs.warrantyYears?' · Garantía: <b>'+leonV2YearsLabel(rs.warrantyYears)+'</b>':''}${rs.materials?'<br>Materiales/incluye: '+esc(rs.materials):''}</div>`:''}<table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>${q.items.map(i=>`<tr><td><img src="${esc(i.image||'')}" onerror="this.style.display='none'"> ${esc(i.name)}</td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}</tbody></table><table class="breakdown"><tbody><tr><td>Subtotal</td><td style="text-align:right">${money(t.subtotal)}</td></tr>${t.discount?`<tr><td>Descuento</td><td style="text-align:right">-${money(t.discount)}</td></tr>`:''}${t.install?`<tr><td>Instalación</td><td style="text-align:right">${money(t.install)}</td></tr>`:''}${t.transport?`<tr><td>Transporte</td><td style="text-align:right">${money(t.transport)}</td></tr>`:''}${t.exemptSubtotal?`<tr><td>Exento de IVU (equipos marcados como exentos)</td><td style="text-align:right">${money(t.exemptSubtotal)}</td></tr>`:''}${t.tax?`<tr><td>Impuesto (IVU)</td><td style="text-align:right">${money(t.tax)}</td></tr>`:''}</tbody></table><div class="total">TOTAL: ${money(t.total)}</div>${leonV2PrintFinancingBlock(q,t)}<div class="box">Condiciones: propuesta sujeta a disponibilidad, validación comercial y condiciones de financiación. Vigencia configurable por administración.</div>${(state.legalTerms||'').trim()?`<div class="box" style="font-size:11px;line-height:1.6;white-space:pre-line"><b>TÉRMINOS Y CONDICIONES</b><br><br>${esc(state.legalTerms.trim())}</div>`:''}${q.acceptance?`<div class="box" style="background:#ecfdf5"><b>ACEPTACIÓN DIGITAL</b><br>${esc(q.acceptance.name)} — ${esc(new Date(q.acceptance.acceptedAt).toLocaleString())}<br>${q.acceptance.acceptedByPhone?`<span style="font-size:12px">Aceptada por llamada telefónica — certificado por <b>${esc(q.acceptance.phoneVerifiedBy||'')}</b></span><br>`:(q.acceptance.signatureDataUrl?`<img src="${q.acceptance.signatureDataUrl}" style="height:50px;margin-top:6px;display:block">`:'')}<span style="font-size:11px;color:#555">${q.acceptance.acceptedByPhone?'Aceptación verbal por teléfono, certificada por un empleado — no hay firma trazada.':'Firma trazada a mano por la persona (no es un proveedor certificado con validez legal notarial).'}</span></div>`:''}<div style="margin-top:70px;display:flex;justify-content:space-between"><div>________________________<br>Cliente</div><div>________________________<br>Consultor</div></div><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
 
   function buildCRM(){
     const old=document.querySelector('#internal-view > .max-w-7xl'); if(!old)return; old.innerHTML=`<div class="leon-v2-shell">
@@ -9124,8 +9265,16 @@
         <tbody>${rows}</tbody>
       </table>
       <div style="display:flex;justify-content:flex-end;margin-bottom:20px"><div style="font-size:16px;font-weight:900">Total: ${money(Number(po.total)||0)}</div></div>
-      ${po.notes?`<div style="font-size:12px"><div style="font-weight:800;color:#64748b;text-transform:uppercase;font-size:10px;margin-bottom:4px">Notas</div><div>${esc(po.notes).replace(/\\n/g,'<br>')}</div></div>`:''}
+      ${po.notes?`<div style="font-size:12px"><div style="font-weight:800;color:#64748b;text-transform:uppercase;font-size:10px;margin-bottom:4px">Notas</div><div>${esc(po.notes).replace(/\n/g,'<br>')}</div></div>`:''}
+      ${leonV2LegalTermsBlockHtml()}
     </div>`;
+  }
+  // Bloque compartido de Términos y Condiciones — mismo texto (editable en Configuración) impreso
+  // al final de la Orden de Compra y de la Propuesta, para que ambos documentos sean consistentes.
+  function leonV2LegalTermsBlockHtml(){
+    const txt=(state.legalTerms||'').trim();
+    if(!txt) return '';
+    return `<div style="margin-top:24px;padding-top:14px;border-top:1px solid #e5e9f0;font-size:10px;color:#475569;line-height:1.6"><div style="font-weight:800;color:#64748b;text-transform:uppercase;font-size:10px;margin-bottom:6px">Términos y Condiciones</div><div style="white-space:pre-line">${esc(txt)}</div></div>`;
   }
   // Mismo patrón que el resto del sistema para "PDF": ventana nueva + window.print() del navegador,
   // sin librerías (ver nota junto a V2_HEAVY_PHOTO_FIELDS más abajo, "PDFs se generan con window.print()").
@@ -10084,7 +10233,14 @@
       </div>
       <div class="p-3 rounded-xl bg-red-50 border border-red-100 text-[11px] text-red-800 mt-4"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Restaurar reemplaza todos los datos actuales — no se puede deshacer. Pide confirmación antes de aplicar.</div>
     </div>
-    <div class="v2-card p-6 mb-6"><h3 class="font-black text-slate-900 flex items-center gap-2"><i class="fa-solid fa-plug-circle-bolt text-brand-500"></i> Integrations Center</h3><p class="text-xs text-slate-500 mt-1">Estado real de cada proveedor externo que usa (o podría usar) Roof Intelligence. Nunca se muestra "Conectado" a menos que de verdad funcione hoy, sin backend — los que requieren clave/API secreta se marcan honestamente como pendientes, porque una clave nunca debe vivir en este archivo (viaja en el código fuente que cualquiera puede ver).</p><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">${leonV2RoofIntegrationsHtml()}</div></div>`:''}
+    <div class="v2-card p-6 mb-6"><h3 class="font-black text-slate-900 flex items-center gap-2"><i class="fa-solid fa-plug-circle-bolt text-brand-500"></i> Integrations Center</h3><p class="text-xs text-slate-500 mt-1">Estado real de cada proveedor externo que usa (o podría usar) Roof Intelligence. Nunca se muestra "Conectado" a menos que de verdad funcione hoy, sin backend — los que requieren clave/API secreta se marcan honestamente como pendientes, porque una clave nunca debe vivir en este archivo (viaja en el código fuente que cualquiera puede ver).</p><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">${leonV2RoofIntegrationsHtml()}</div></div>
+    <div class="v2-card p-6 mb-6"><h3 class="font-black text-slate-900 flex items-center gap-2"><i class="fa-solid fa-file-contract text-brand-500"></i> Términos y Condiciones</h3><p class="text-xs text-slate-500 mt-1">Este texto se imprime automáticamente al final de cada <b>Propuesta</b> y cada <b>Orden de Compra</b> en PDF — un solo lugar para las garantías por tipo de equipo y las condiciones generales de la empresa. Edítalo las veces que quieras, sin tocar código.</p>
+      <textarea id="v2-legal-terms" rows="14" class="w-full mt-4 px-4 py-3 rounded-xl border border-slate-200 text-xs font-mono leading-relaxed outline-none" placeholder="Ej. GARANTÍA POR TIPO DE EQUIPO...">${esc(state.legalTerms||'')}</textarea>
+      <div class="flex items-center justify-between flex-wrap gap-3 mt-3">
+        <p class="text-[10px] text-slate-400">Usa líneas en blanco para separar secciones — se imprimen igual que aquí.</p>
+        <button onclick="leonV2SaveLegalTerms()" class="px-4 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-400 text-white text-xs font-black uppercase tracking-wider"><i class="fa-solid fa-floppy-disk mr-2"></i>Guardar términos y condiciones</button>
+      </div>
+    </div>`:''}
     <div class="grid lg:grid-cols-2 gap-6"><div class="v2-card p-6"><h3 class="font-black text-slate-900">Simular Rol (solo demo)</h3><p class="text-xs text-slate-500 mt-1">Cambia de rol para revisar cómo se ve el sistema desde cada perfil, sin cerrar sesión.</p><select id="v2-role-selector" onchange="changeRoleSimulated(this.value)" class="w-full mt-4 px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm outline-none"><option value="Administrador">Administrador</option><option value="Vendedor">Vendedor</option><option value="Call Center">Call Center</option><option value="Nuevo Consultor">Nuevo Consultor</option><option value="Técnico">Técnico</option></select></div><div class="v2-card p-6"><h3 class="font-black text-slate-900">Seguridad — estado real</h3><div class="space-y-3 mt-4 text-xs"><div class="p-3 bg-amber-50 border border-amber-100 rounded-xl text-amber-800"><b>Acceso staff:</b> cada empleado tiene su propia contraseña (la eligió al completar su invitación, o se la asignó el administrador en "Agregar empleado" / Usuarios) + un PIN de 5 dígitos — ya no es una sola clave compartida. Los usuarios sembrados de esta demo siguen usando la clave demo como respaldo. Pero la validación sigue pasando en el navegador, no es autenticación real de servidor todavía — para producción hace falta un proveedor real (Firebase Authentication o backend con sesiones/JWT) que valide credenciales en un servidor, nunca en el navegador, y las contraseñas deben guardarse con hash, nunca en texto plano como aquí.</div><div class="p-3 ${window.__fbDb?'bg-emerald-50 border border-emerald-100 text-emerald-800':'bg-amber-50 border border-amber-100 text-amber-800'} rounded-xl">${window.__fbDb?'<b>Almacenamiento:</b> conectado a Firestore (Firebase) en tiempo real — los cambios se guardan de verdad y se ven en todos los dispositivos del equipo, no solo en esta pestaña.'+(window.__fbOfflineReady?' Además hay caché offline activo: si se pierde internet, la app sigue leyendo y encolando cambios en este dispositivo, y los sincroniza solos en cuanto vuelve la señal.':''):'<b>Almacenamiento:</b> sin conexión a la base de datos ahora mismo — todo vive en memoria de esta pestaña (variable <code>state</code>) y no sobrevive un refresco.'} La seguridad de esos datos depende de las reglas de Firestore configuradas en la consola de Firebase, no de esta pantalla.</div><div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-800"><b>Compresión de imágenes:</b> real, vía canvas — recodifica los píxeles, no es una animación falsa.</div><div class="p-3 bg-amber-50 border border-amber-100 rounded-xl text-amber-800"><b>Identificación (SSN/ID/Pasaporte):</b> se enmascara antes de guardarse y solo se conservan los últimos 4 caracteres — no hay cifrado real porque no hay servidor. Para datos reales, la identificación completa no debe tocar el navegador sin cifrado en tránsito y en reposo.</div><div class="p-3 bg-amber-50 border border-amber-100 rounded-xl text-amber-800"><b>PIN / segundo factor:</b> real como flujo (correo + clave, luego PIN de 5 dígitos por usuario, con bloqueo tras 5 fallos)${window.__fbDb?' y el registro de accesos + los bloqueos ya se guardan en la base de datos compartida — visibles desde cualquier dispositivo.':', pero sin conexión a la base de datos ahora mismo el bloqueo vive solo en esta pestaña.'} Aún falta lo que ninguna base de datos por sí sola resuelve: el PIN se muestra en pantalla al crearlo en vez de llegar por correo (hace falta una Cloud Function que envíe el correo), y la validación de la clave sigue pasando por el navegador en vez de un proveedor de autenticación real (Firebase Authentication). Ver el registro de accesos abajo.</div></div></div><div class="v2-card p-6 lg:col-span-2"><h3 class="font-black text-slate-900 flex items-center gap-2"><i class="fa-solid fa-key text-brand-500"></i> Accesos y PIN (segundo factor)</h3><p class="text-xs text-slate-500 mt-1">Quién intentó iniciar sesión, cuándo, y si el PIN fue correcto — para detectar accesos sospechosos.</p><div id="v2-lockouts" class="flex flex-wrap gap-2 mt-4"></div><div id="v2-security-log" class="overflow-x-auto mt-4"></div></div><div class="v2-card p-6 lg:col-span-2"><h3 class="font-black text-slate-900">Estados del Pipeline</h3><p class="text-xs text-slate-500 mt-1">Los estados que aparecen en el selector de cada propuesta activa. Agrega o quita los que tu operación necesite.</p><div id="v2-status-list" class="flex flex-wrap gap-2 mt-4"></div><form onsubmit="leonV2AddPipelineStatus(event)" class="flex gap-2 mt-4"><input id="v2-new-status" placeholder="Nuevo estado, ej. Pendiente de inspección" class="flex-grow px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none"><button type="submit" class="px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-black uppercase">Agregar</button></form></div><div class="v2-card p-6 lg:col-span-2"><h3 class="font-black text-slate-900"><i class="fa-solid fa-phone-volume text-brand-500 mr-2"></i>Preguntas de llamada (CRM)</h3><p class="text-xs text-slate-500 mt-1">Las preguntas de calificación que aparecen en "Registrar llamada" (además de en qué equipo está interesado, que sale directo del catálogo). Agrega o quita las que tu operación necesite — sin tocar código.</p><div id="v2-callquestions-list" class="flex flex-wrap gap-2 mt-4"></div><form onsubmit="leonV2AddCallQuestion(event)" class="flex gap-2 mt-4"><input id="v2-new-callquestion" placeholder="Nueva pregunta, ej. ¿Tiene techo de zinc o de losa?" class="flex-grow px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none"><button type="submit" class="px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-black uppercase">Agregar</button></form></div><div class="v2-card p-6 lg:col-span-2"><h3 class="font-black text-slate-900"><i class="fa-solid fa-gauge-high text-brand-500 mr-2"></i>Status de leads</h3><p class="text-xs text-slate-500 mt-1">Qué tan interesado está un lead (Interesado, No interesado, Sin respuesta...). Se elige al registrar una llamada o directo desde su expediente. "Cliente" lo asigna el sistema solo cuando se confirma una venta de verdad — no lo borres o perderás ese indicador.</p><div id="v2-leadstatuses-list" class="flex flex-wrap gap-2 mt-4"></div><form onsubmit="leonV2AddLeadStatus(event)" class="flex gap-2 mt-4"><input id="v2-new-leadstatus" placeholder="Nuevo status, ej. Lo llamo mañana" class="flex-grow px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none"><button type="submit" class="px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-black uppercase">Agregar</button></form></div><div class="v2-card p-6 lg:col-span-2" id="v2-gcal-card"><h3 class="font-black text-slate-900"><i class="fa-brands fa-google text-brand-500 mr-2"></i>Integración con Google Calendar</h3><p class="text-xs text-slate-500 mt-1">Cuando alguien registra una llamada con "próximo seguimiento" (fecha y hora), se crea automáticamente un evento en SU Google Calendar personal — sin recordatorios/notificaciones de Google, esos se desactivan al crear el evento. Cada persona conecta su propia cuenta de Google abajo; el Client ID de arriba se configura una sola vez.</p><div id="v2-gcal-admin-box" class="mt-4"></div><div id="v2-gcal-connect-box" class="mt-4"></div></div></div>`;
     const sel=document.getElementById('v2-role-selector'); if(sel) sel.value=role;
     renderPipelineStatusList();
@@ -10111,6 +10267,17 @@
     showToast('Cuenta desbloqueada.','success');
     renderSecurityAccessLog();
     if(typeof window.leonV2SyncMeta==='function')window.leonV2SyncMeta('loginLockouts');
+  };
+  // Un solo texto de Términos y Condiciones, compartido entre el PDF de Propuestas
+  // (leonV2PrintProposalById) y el de Órdenes de Compra (leonV2PurchaseOrderDocHtml) — editable aquí
+  // mismo por el administrador, sin tocar código. Sincroniza como meta/legalTerms (ver FB_META_DOCS).
+  window.leonV2SaveLegalTerms=function(){
+    if(!leonV2IsAdmin()){ showToast('Solo un administrador puede editar los términos y condiciones.','error'); return; }
+    const box=document.getElementById('v2-legal-terms'); if(!box) return;
+    state.legalTerms=box.value;
+    leonV2Audit('Términos y condiciones actualizados', 'Nuevo texto guardado ('+box.value.length+' caracteres)');
+    showToast('Términos y condiciones guardados — ya aplican a nuevas Propuestas y Órdenes de Compra.','success');
+    if(typeof window.leonV2SyncMeta==='function')window.leonV2SyncMeta('legalTerms');
   };
   function renderPipelineStatusList(){
     const box=document.getElementById('v2-status-list'); if(!box)return;
@@ -10305,7 +10472,11 @@
   }
   window.applyRolePermissions=applyRolePermissions;
   // Add a detail button to existing product cards using state/product names when possible.
-  function enhanceCatalog(){const p=products();document.querySelectorAll('#catalogo .group').forEach(card=>{if(card.dataset.v2done)return;const title=card.querySelector('h3,h4');if(!title)return;const prod=p.find(x=>x.name===title.textContent.trim());if(!prod)return;card.dataset.v2done='1';const btn=document.createElement('button');btn.className='mt-2 w-full py-2 rounded-lg border border-brand-200 text-brand-700 text-[10px] font-black uppercase';btn.innerHTML='<i class="fa-solid fa-circle-info mr-1"></i> Ver detalle / video';btn.onclick=()=>leonV2OpenProduct(prod.id);card.appendChild(btn)})}
+  // Ya no agrega nada: el enlace "Ver detalle / video" ahora se pinta directo dentro de cada
+  // tarjeta en renderProducts() (clásico), que es más confiable que buscar el título después del
+  // hecho — ver leonV2ProductMediaList/leonV2ProductBadgeHtml. Se deja la función vacía (en vez de
+  // borrarla) porque sigue habiendo varios setTimeout(enhanceCatalog,...) apuntando a ella.
+  function enhanceCatalog(){}
   const origSwitch=window.switchView;window.switchView=function(view){origSwitch(view);if(view==='internal'&&state.currentUser){window.updateRoleUI(state.currentUser.role)}else if(view==='public'){setTimeout(enhanceCatalog,300)}};
 
   // Vendedor-created quotes also get a client expediente (same as the public flow above) —
