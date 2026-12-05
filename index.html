@@ -378,6 +378,21 @@
         .calc-cta-btn:hover { background: rgba(255,255,255,0.18); }
         .calc-disclaimer { margin-top: 20px; font-size: 11px; line-height: 1.5; color: rgba(255,255,255,0.45); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
         .calc-empty { color: rgba(255,255,255,0.45); font-size: 13px; padding: 20px 0; }
+        .calc-grid-more { grid-column: 1 / -1; text-align: center; margin-top: 10px; }
+        .calc-showcase-strip { margin-bottom: 22px; }
+        .calc-showcase-label { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.4); margin-bottom: 10px; }
+        .calc-showcase-track { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+        .calc-showcase-card { flex: 0 0 auto; width: 130px; text-decoration: none; display: block; }
+        .calc-showcase-thumb { width: 130px; height: 90px; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; }
+        .calc-showcase-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease; }
+        .calc-showcase-card:hover .calc-showcase-thumb img { transform: scale(1.06); }
+        .calc-showcase-video { color: rgba(255,255,255,.55); font-size: 26px; }
+        .calc-showcase-caption { font-size: 10.5px; color: rgba(255,255,255,.55); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .office-map-frame { width: 100%; height: 340px; border-radius: 18px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.03), 0 10px 28px -18px rgba(15,23,42,.18); }
+        .office-photos-strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; margin-top: 16px; }
+        .office-photo-card { flex: 0 0 auto; width: 220px; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; background: #fff; }
+        .office-photo-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+        .office-photo-caption { font-size: 11px; color: #64748b; font-weight: 700; padding: 8px 10px; }
         .calc-budget-summary { color: #fff; font-size: 14px; font-weight: 700; margin-bottom: 16px; }
         .calc-note { color: #ffd27f; font-size: 12px; margin-bottom: 12px; display:flex; gap:6px; align-items:flex-start; }
         .calc-budget-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
@@ -486,7 +501,7 @@
     <!-- Corporate info bar (black detail strip) -->
     <div id="corporate-topbar" class="hidden md:flex justify-between items-center px-8 lg:px-12 py-2 bg-ink-950 border-b border-ink-800 text-[11px] font-bold text-slate-400 relative z-30">
         <div class="flex gap-6">
-            <span class="flex items-center gap-2 hover:text-brand-400 transition-colors cursor-pointer"><i class="fa-solid fa-phone text-brand-400"></i> 787-410-0694</span>
+            <span class="flex items-center gap-2 hover:text-brand-400 transition-colors cursor-pointer"><i class="fa-solid fa-phone text-brand-400"></i> 787-777-1335</span>
             <span class="flex items-center gap-2 hover:text-brand-400 transition-colors cursor-pointer"><i class="fa-solid fa-envelope text-brand-400"></i> ventas@leonsolutions.com</span>
         </div>
         <div class="flex gap-6">
@@ -704,6 +719,7 @@
                     </div>
 
                     <div id="calc-panel-equipo" class="mt-6">
+                        <div id="calc-showcase-strip" class="calc-showcase-strip"></div>
                         <div class="mb-6">
                             <div class="relative">
                                 <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-white/30"></i>
@@ -751,7 +767,7 @@
                     <p class="text-slate-600 mt-4 text-sm leading-relaxed">Explore algunas de las implementaciones más destacadas.</p>
                 </div>
 
-                <div id="media-gallery-grid" class="grid grid-cols-1 gap-10"></div>
+                <div id="media-gallery-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
             </div>
         </section>
 
@@ -805,7 +821,7 @@
                         <p class="text-slate-600 mb-10 text-sm leading-relaxed">Déjanos tus datos y un consultor LEON se comunicará contigo para una evaluación preliminar sin compromiso.</p>
                         <div class="space-y-6">
                             <div class="flex items-start gap-4"><div class="w-10 h-10 bg-brand-50 border border-brand-100 rounded-lg flex items-center justify-center text-brand-600 shrink-0"><i class="fa-solid fa-location-dot"></i></div><div><h4 class="font-bold text-slate-900 text-sm">Ubicación</h4><p class="text-slate-600 text-sm">Cobertura a nivel nacional</p></div></div>
-                            <div class="flex items-start gap-4"><div class="w-10 h-10 bg-brand-50 border border-brand-100 rounded-lg flex items-center justify-center text-brand-600 shrink-0"><i class="fa-solid fa-phone"></i></div><div><h4 class="font-bold text-slate-900 text-sm">Teléfono</h4><p class="text-slate-600 text-sm">787-410-0694</p></div></div>
+                            <div class="flex items-start gap-4"><div class="w-10 h-10 bg-brand-50 border border-brand-100 rounded-lg flex items-center justify-center text-brand-600 shrink-0"><i class="fa-solid fa-phone"></i></div><div><h4 class="font-bold text-slate-900 text-sm">Teléfono</h4><p class="text-slate-600 text-sm">787-777-1335</p></div></div>
                             <div class="flex items-start gap-4"><div class="w-10 h-10 bg-brand-50 border border-brand-100 rounded-lg flex items-center justify-center text-brand-600 shrink-0"><i class="fa-solid fa-envelope"></i></div><div><h4 class="font-bold text-slate-900 text-sm">Email</h4><p class="text-slate-600 text-sm">ventas@leonsolutions.com</p></div></div>
                         </div>
                     </div>
@@ -821,6 +837,7 @@
                         </form>
                     </div>
                 </div>
+                <div id="office-section-inner"></div>
             </div>
         </section>
     </main>
@@ -1318,6 +1335,7 @@
             renderCategorySelect();
             renderProducts('All');
             renderGallery();
+            renderOfficeSection();
             renderUsersList();
             renderQuotesList();
             renderHistorial();
@@ -2869,6 +2887,41 @@
         }
 
         // ===================== GALERÍA DE PROYECTOS (editable desde el CMS) =====================
+        // Convierte lo que el admin pegue (una dirección en texto, un enlace normal de "compartir" de
+        // Google Maps, o ya un enlace de embed) en un enlace de EMBED gratuito — sin API key, sin
+        // facturación. Importante: esto NO es el Google Maps JavaScript API/Solar API que el negocio
+        // pidió quitar antes (esos sí cuestan dinero y requieren una cuenta de facturación de Google
+        // Cloud) — este es el iframe público y gratuito que cualquier sitio puede usar.
+        function leonV2BuildMapsEmbedUrl(input) {
+            const trimmed = (input || '').trim();
+            if (!trimmed) return '';
+            if (/^https?:\/\//i.test(trimmed)) {
+                try {
+                    const u = new URL(trimmed);
+                    if (!u.searchParams.has('output')) u.searchParams.set('output', 'embed');
+                    return u.toString();
+                } catch (e) { return trimmed; }
+            }
+            return 'https://www.google.com/maps?q=' + encodeURIComponent(trimmed) + '&output=embed';
+        }
+        // Sección pública "Nuestras Oficinas" dentro de Contacto: mapa (vía dirección pegada, sin API
+        // de pago) + fotos de oficina (vía enlace, igual que la Galería — no ocupa espacio de
+        // almacenamiento). Si el admin no ha configurado nada todavía, no se muestra nada (nunca un
+        // recuadro vacío feo).
+        function renderOfficeSection() {
+            const wrap = document.getElementById('office-section-inner');
+            if (!wrap) return;
+            const sc = state.siteContent || {};
+            const embedUrl = leonV2BuildMapsEmbedUrl(sc.officeAddress || '');
+            const photos = sc.officePhotos || [];
+            if (!embedUrl && !photos.length) { wrap.innerHTML = ''; return; }
+            wrap.innerHTML = `<div class="animate-on-scroll">
+                <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider mb-4"><i class="fa-solid fa-building-flag text-brand-500 mr-1"></i> Nuestras Oficinas</h4>
+                ${embedUrl ? `<div class="office-map-frame"><iframe src="${escPublic(embedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%"></iframe></div>` : ''}
+                ${photos.length ? `<div class="office-photos-strip">${photos.map(ph => `<div class="office-photo-card"><img src="${escPublic(ph.imageUrl)}" alt="${escPublic(ph.caption || 'Oficina LEON Home Solutions')}" loading="lazy">${ph.caption ? `<div class="office-photo-caption">${escPublic(ph.caption)}</div>` : ''}</div>`).join('')}</div>` : ''}
+            </div>`;
+        }
+
         function renderGallery() {
             const grid = document.getElementById('media-gallery-grid');
             if (!grid) return;
@@ -2896,6 +2949,29 @@
                 <div class="p-6 sm:p-8"><h4 class="font-bold text-slate-900 text-xl mb-2">${escPublic(item.title)}</h4><p class="text-sm sm:text-base text-slate-600 leading-relaxed">${escPublic(item.text)}</p></div>
             </div>`;
             }).join('') || '<div class="v2-empty col-span-full">Aún no hay fotos en la galería. Añádelas desde el panel Admin → Editor de Sitio Web.</div>';
+            // La tira de "Nuestro Trabajo" arriba de los equipos usa EXACTAMENTE las mismas fotos/
+            // videos de esta galería (nunca una lista aparte que haya que mantener sincronizada a
+            // mano) — por eso se redibuja aquí mismo, cada vez que la galería cambia.
+            if (typeof renderCalcShowcase === 'function') renderCalcShowcase();
+        }
+
+        // Tira horizontal de fotos/videos reales de proyectos, arriba de la cuadrícula de equipos del
+        // cotizador — pedido real: "que hayan varias imágenes antes que los productos, para mostrar lo
+        // que hacemos en la empresa". Usa las mismas fotos de "Galería de Proyectos" (vía enlace, sin
+        // ocupar espacio de almacenamiento) en vez de pedir que se suban dos veces.
+        function renderCalcShowcase() {
+            const strip = document.getElementById('calc-showcase-strip');
+            if (!strip) return;
+            const items = (state.siteContent.gallery || []).slice(0, 10);
+            if (!items.length) { strip.innerHTML = ''; return; }
+            strip.innerHTML = `<div class="calc-showcase-label"><i class="fa-solid fa-camera-retro mr-1"></i>Lo que hacemos — proyectos reales</div>
+            <div class="calc-showcase-track">${items.map(item => {
+                const ytEmbed = item.mediaType === 'video' && item.videoUrl ? leonV2VideoEmbedUrl(item.videoUrl) : null;
+                const thumb = item.mediaType === 'video'
+                    ? `<div class="calc-showcase-thumb calc-showcase-video"><i class="fa-solid fa-circle-play"></i></div>`
+                    : `<div class="calc-showcase-thumb"><img src="${escPublic(item.imageUrl)}" alt="${escPublic(item.title)}" loading="lazy"></div>`;
+                return `<a href="#galeria" onclick="switchView('public')" class="calc-showcase-card" title="${escPublic(item.title)}">${thumb}<div class="calc-showcase-caption">${escPublic(item.title)}</div></a>`;
+            }).join('')}</div>`;
         }
 
         // Acepta foto O video (igual que el banner principal, ver handleCmsHeroUpload) — antes la
@@ -3484,10 +3560,22 @@
         let calcSelectedProductId = null;
         let calcCatPill = 'All';
         let calcProvider = 'PCI';
+        // Antes esta cuadrícula mostraba TODOS los equipos del catálogo de una sola vez (queja real:
+        // "no debe aparecer todos los productos de golpe") — ahora arranca mostrando un puñado y deja
+        // "Ver más equipos" para el resto. calcGridLimit se reinicia solo cuando cambia el filtro real
+        // (categoría o búsqueda), nunca cuando la persona simplemente pide ver más dentro del mismo
+        // filtro — así no se le "esconden" de nuevo los equipos que ya pidió ver.
+        let calcGridLimit = 9;
+        let calcGridFilterKey = '';
 
         function calcSetCatPill(cat) {
             calcCatPill = cat;
             document.querySelectorAll('.calc-cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+            calcRenderProductGrid();
+        }
+
+        function calcShowMoreProducts() {
+            calcGridLimit += 9;
             calcRenderProductGrid();
         }
 
@@ -3502,14 +3590,21 @@
             let items = (state.products || []).filter(p => !p.agotado && !p.oculto && !(p.roofSealing && p.roofSealing.enabled));
             if (calcCatPill !== 'All') items = items.filter(p => p.category === calcCatPill);
             if (term) items = items.filter(p => p.name.toLowerCase().includes(term) || (p.code || '').toLowerCase().includes(term));
-            grid.innerHTML = items.length ? items.map(p => `
+            const filterKey = calcCatPill + '|' + term;
+            if (filterKey !== calcGridFilterKey) { calcGridFilterKey = filterKey; calcGridLimit = 9; }
+            const total = items.length;
+            const visible = items.slice(0, calcGridLimit);
+            const cardsHtml = visible.map(p => `
                 <div class="calc-product-card ${calcSelectedProductId === p.id ? 'selected' : ''}" onclick="calcSelectProduct('${p.id}')">
                     <div class="calc-product-card-img"><img src="${p.image}" alt="${escPublic(p.name)}"></div>
                     <div class="calc-product-card-body">
                         <div class="calc-product-card-name">${escPublic(p.name)}</div>
                         <div class="calc-product-card-price">$${p.price.toLocaleString()}</div>
                     </div>
-                </div>`).join('') : '<div class="calc-empty">Sin equipos que coincidan con tu búsqueda.</div>';
+                </div>`).join('');
+            const remaining = total - visible.length;
+            const moreHtml = remaining > 0 ? `<div class="calc-grid-more"><button type="button" onclick="calcShowMoreProducts()" class="calc-cta-btn">Ver ${remaining} equipo${remaining === 1 ? '' : 's'} más</button></div>` : '';
+            grid.innerHTML = total ? (cardsHtml + moreHtml) : '<div class="calc-empty">Sin equipos que coincidan con tu búsqueda.</div>';
         }
 
         function calcSelectProduct(id) {
@@ -9539,10 +9634,43 @@
       </div>
       <div class="flex gap-3 mt-5 flex-wrap"><button onclick="leonV2SaveThemeColors()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-brand-400 text-white text-xs font-black uppercase tracking-wider"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar colores</button><button onclick="leonV2ResetThemeColors()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-black uppercase text-slate-500 hover:text-red-500"><i class="fa-solid fa-rotate-left mr-1"></i>Restaurar colores originales</button></div>
     </div>
-    <div class="v2-card p-6 mt-6"><div class="flex items-center justify-between mb-2 flex-wrap gap-2"><div><h3 class="text-xl font-black text-slate-900">Galería de Proyectos</h3><p class="text-xs text-slate-500 mt-1">Cambia las fotos y el texto que se muestran en "Nuestro Trabajo" del sitio público.</p></div><button onclick="addCmsGalleryItem()" class="bg-ink-900 hover:bg-ink-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider"><i class="fa-solid fa-plus mr-1"></i>Añadir foto</button></div><div id="cms-gallery-list" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4"></div></div>`;
+    <div class="v2-card p-6 mt-6"><div class="flex items-center justify-between mb-2 flex-wrap gap-2"><div><h3 class="text-xl font-black text-slate-900">Galería de Proyectos</h3><p class="text-xs text-slate-500 mt-1">Cambia las fotos y el texto que se muestran en "Nuestro Trabajo" del sitio público.</p></div><button onclick="addCmsGalleryItem()" class="bg-ink-900 hover:bg-ink-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider"><i class="fa-solid fa-plus mr-1"></i>Añadir foto</button></div><div id="cms-gallery-list" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4"></div></div>
+    <div class="v2-card p-6 mt-6"><div class="flex items-center justify-between mb-2 flex-wrap gap-2"><div><h3 class="text-xl font-black text-slate-900"><i class="fa-solid fa-building-flag text-brand-500 mr-2"></i>Nuestras Oficinas</h3><p class="text-xs text-slate-500 mt-1">Dirección para el mapa (Google Maps gratuito, sin tarjeta ni API de pago) y fotos de la oficina que se muestran en "Contacto" del sitio público.</p></div></div>
+      <div class="mt-4"><label class="text-[10px] font-black uppercase text-slate-500">Dirección de la oficina (o pega un enlace de Google Maps)</label><input type="text" id="cms-office-address" value="${esc(state.siteContent.officeAddress||'')}" placeholder="Ej. 123 Calle Principal, San Juan, PR 00901" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3 text-sm"><button type="button" onclick="handleCmsOfficeAddressSave()" class="mt-2 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-black uppercase tracking-wider"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar dirección</button><p class="text-[9px] text-slate-400 mt-1">Esto usa el mapa gratuito de Google (sin cuenta de facturación) — distinto del servicio de pago (Google Maps JavaScript API/Solar API) que se quitó antes de Roof Intelligence.</p></div>
+      <div class="mt-6"><div class="flex items-center justify-between flex-wrap gap-2"><label class="text-[10px] font-black uppercase text-slate-500">Fotos de la oficina (vía enlace — no ocupa espacio de almacenamiento)</label><button type="button" onclick="addCmsOfficePhoto()" class="bg-ink-900 hover:bg-ink-800 text-white px-3 py-2 rounded-xl font-bold text-[10px] uppercase tracking-wider"><i class="fa-solid fa-plus mr-1"></i>Añadir foto de oficina</button></div><div id="cms-office-photos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3"></div></div>
+    </div>`;
     renderSiteBranding();
     leonV2ThemeColorPreview();
     renderGalleryCmsEditor();
+    renderCmsOfficePhotosList();
+  }
+  window.handleCmsOfficeAddressSave=function(){
+    state.siteContent.officeAddress=(document.getElementById('cms-office-address').value||'').trim();
+    renderOfficeSection();
+    if(typeof window.leonV2SyncMeta==='function')window.leonV2SyncMeta('siteContent');
+    showToast('Dirección de oficina guardada — ya aparece el mapa en Contacto.','success');
+  };
+  window.addCmsOfficePhoto=function(){
+    if(!state.siteContent.officePhotos) state.siteContent.officePhotos=[];
+    state.siteContent.officePhotos.push({imageUrl:'', caption:''});
+    renderCmsOfficePhotosList();
+  };
+  window.removeCmsOfficePhoto=function(i){
+    state.siteContent.officePhotos.splice(i,1);
+    renderCmsOfficePhotosList();
+    renderOfficeSection();
+    if(typeof window.leonV2SyncMeta==='function')window.leonV2SyncMeta('siteContent');
+  };
+  window.handleCmsOfficePhotoField=function(i,field,val){
+    if(!state.siteContent.officePhotos||!state.siteContent.officePhotos[i])return;
+    state.siteContent.officePhotos[i][field]=val;
+    renderOfficeSection();
+    if(typeof window.leonV2SyncMeta==='function')window.leonV2SyncMeta('siteContent');
+  };
+  function renderCmsOfficePhotosList(){
+    const wrap=document.getElementById('cms-office-photos-list'); if(!wrap)return;
+    const photos=state.siteContent.officePhotos||[];
+    wrap.innerHTML=photos.map((ph,i)=>`<div class="p-4 rounded-xl border border-brand-100 bg-brand-50/40"><input type="url" value="${esc(ph.imageUrl||'')}" placeholder="Enlace de la foto (URL)" oninput="handleCmsOfficePhotoField(${i},'imageUrl',this.value)" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white"><input type="text" value="${esc(ph.caption||'')}" placeholder="Descripción (opcional)" oninput="handleCmsOfficePhotoField(${i},'caption',this.value)" class="w-full mt-2 border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white"><button type="button" onclick="removeCmsOfficePhoto(${i})" class="mt-2 text-[10px] font-bold text-slate-400 hover:text-red-500 uppercase tracking-wider"><i class="fa-solid fa-trash mr-1"></i>Eliminar</button></div>`).join('') || '<div class="v2-empty col-span-full">Sin fotos todavía.</div>';
   }
 
   function renderGalleryCmsEditor(){
