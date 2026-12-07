@@ -376,6 +376,12 @@
         @keyframes calcFadeIn { from { opacity:0; transform:translateY(10px);} to { opacity:1; transform:translateY(0);} }
         .calc-cta-btn { margin-top: 18px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 12px 20px; border-radius: 12px; cursor: pointer; transition: background .2s ease; }
         .calc-cta-btn:hover { background: rgba(255,255,255,0.18); }
+        /* Botón secundario "Pagar en línea" — a propósito NO es azul/sólido como "Agregar a mi
+           propuesta" (el camino principal), para que se note que es la OTRA opción (pago directo)
+           y nadie confunda los dos caminos. */
+        .calc-cta-btn-stripe { display: inline-flex; align-items: center; justify-content: center; margin-top: 10px; margin-left: 8px; background: transparent; border: 1px solid rgba(69,176,255,.55); color: #bfe0ff; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 12px 20px; border-radius: 12px; cursor: pointer; transition: background .2s ease; text-decoration: none; }
+        .calc-cta-btn-stripe:hover { background: rgba(69,176,255,.12); }
+        .calc-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
         .calc-disclaimer { margin-top: 20px; font-size: 11px; line-height: 1.5; color: rgba(255,255,255,0.45); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
         .calc-empty { color: rgba(255,255,255,0.45); font-size: 13px; padding: 20px 0; }
         .calc-grid-more { grid-column: 1 / -1; text-align: center; margin-top: 10px; }
@@ -383,12 +389,21 @@
         .calc-showcase-label { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.4); margin-bottom: 10px; }
         .calc-showcase-track { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
         .calc-showcase-card { flex: 0 0 auto; width: 130px; text-decoration: none; display: block; }
-        .calc-showcase-thumb { width: 130px; height: 90px; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; }
+        .calc-showcase-thumb { position: relative; width: 130px; height: 90px; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; }
         .calc-showcase-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s ease; }
         .calc-showcase-card:hover .calc-showcase-thumb img { transform: scale(1.06); }
-        .calc-showcase-video { color: rgba(255,255,255,.55); font-size: 26px; }
+        /* Video CON miniatura real (YouTube): la imagen llena el cuadro y el ícono de play flota
+           encima con una sombra oscura detrás para que se lea bien sobre cualquier foto. */
+        .calc-showcase-video img { position: absolute; inset: 0; }
+        .calc-showcase-video::after { content: ''; position: absolute; inset: 0; background: rgba(10,14,22,.22); pointer-events: none; }
+        .calc-showcase-video i { position: relative; z-index: 1; color: #fff; font-size: 28px; text-shadow: 0 2px 10px rgba(0,0,0,.55); }
+        /* Video SIN miniatura disponible (Vimeo u otros): respaldo — ícono solo, sin foto detrás. */
+        .calc-showcase-video-noThumb { color: rgba(255,255,255,.55); font-size: 26px; }
+        .calc-showcase-video-noThumb i { color: inherit; font-size: inherit; text-shadow: none; }
         .calc-showcase-caption { font-size: 10.5px; color: rgba(255,255,255,.55); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .office-map-frame { width: 100%; height: 340px; border-radius: 18px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15,23,42,.03), 0 10px 28px -18px rgba(15,23,42,.18); }
+        .office-map-button { display: inline-flex; align-items: center; padding: 14px 22px; border-radius: 14px; background: #f1f7fc; border: 1px solid #d7e8fa; color: #0574d6; font-weight: 800; font-size: 13px; text-decoration: none; transition: background .15s ease; }
+        .office-map-button:hover { background: #e3f0fc; }
         .office-photos-strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; margin-top: 16px; }
         .office-photo-card { flex: 0 0 auto; width: 220px; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; background: #fff; }
         .office-photo-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
@@ -1021,6 +1036,11 @@
                         <div><label class="text-[10px] text-slate-500 flex items-center gap-1.5 mb-1"><i class="fa-solid fa-screwdriver-wrench text-brand-500"></i>Instalación</label><input type="url" id="prod-doc-instalacion" placeholder="https://..." class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-xs"></div>
                         <div><label class="text-[10px] text-slate-500 flex items-center gap-1.5 mb-1"><i class="fa-solid fa-link text-brand-500"></i>Compatibilidad</label><input type="url" id="prod-doc-compatibilidad" placeholder="https://..." class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-xs"></div>
                     </div>
+                </div>
+                <div class="col-span-1 md:col-span-2 pt-4 border-t border-brand-100">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1"><i class="fa-solid fa-credit-card text-brand-500 mr-1"></i>Pago en línea con Stripe (opcional)</label>
+                    <p class="text-[10px] text-slate-400 mb-2">Pega aquí tu Stripe Payment Link de este equipo (el que empieza con <code>https://buy.stripe.com/...</code>). Si lo pones, en el catálogo público aparecerá un botón "Pagar en línea" junto al de "Cotizar" — el cliente puede pagar directo sin esperar una propuesta. El pago se confirma solo automáticamente si ya configuraste el webhook de Stripe (ver guía aparte); sin eso, igual puedes cobrar con el link, solo que la confirmación la verás en tu panel de Stripe y la registras tú mismo aquí.</p>
+                    <input type="url" id="prod-stripe-link" placeholder="https://buy.stripe.com/..." class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
                 </div>
                 <div class="col-span-1 md:col-span-2 pt-4 border-t border-brand-100">
                     <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-800"><input type="checkbox" id="prod-roofseal-enabled" class="w-4 h-4 accent-brand-600" onchange="toggleRoofSealFields()"> <i class="fa-solid fa-house-chimney-crack text-brand-500"></i> Este equipo es un plan de Sellado de Techo (precio por pie²)</label>
@@ -2209,6 +2229,7 @@
                 document.getElementById('prod-doc-garantia').value = docs.garantia || '';
                 document.getElementById('prod-doc-instalacion').value = docs.instalacion || '';
                 document.getElementById('prod-doc-compatibilidad').value = docs.compatibilidad || '';
+                document.getElementById('prod-stripe-link').value = p.stripePaymentLink || '';
                 const rs = p.roofSealing || {};
                 document.getElementById('prod-roofseal-enabled').checked = !!rs.enabled;
                 document.getElementById('prod-roofseal-warranty').value = rs.warrantyYears || '';
@@ -2226,6 +2247,7 @@
                 document.getElementById('prod-doc-garantia').value = '';
                 document.getElementById('prod-doc-instalacion').value = '';
                 document.getElementById('prod-doc-compatibilidad').value = '';
+                document.getElementById('prod-stripe-link').value = '';
                 document.getElementById('prod-roofseal-enabled').checked = false;
                 document.getElementById('prod-roofseal-warranty').value = '';
                 document.getElementById('prod-roofseal-materials').value = '';
@@ -2310,6 +2332,10 @@
                     instalacion: document.getElementById('prod-doc-instalacion').value.trim() || '',
                     compatibilidad: document.getElementById('prod-doc-compatibilidad').value.trim() || ''
                 },
+                // Stripe Payment Link de este equipo (ej. https://buy.stripe.com/xxxx) — si está
+                // presente, el catálogo público ofrece "Pagar en línea" además de "Cotizar". Ver
+                // leonV2StripeCheckoutUrl() y la sección pública del producto.
+                stripePaymentLink: document.getElementById('prod-stripe-link').value.trim() || '',
                 // Plan de Sellado de Techo: cuando enabled=true, el precio de este equipo (y el de
                 // cada variante) se interpreta como $/pie² en toda la calculadora/asistente de Roof
                 // Intelligence — ver leonV2AllRoofSealingPlans() y leonV2RoofSealingPlansForProduct().
@@ -2601,6 +2627,39 @@
         }
         window.leonV2VideoEmbedUrl = leonV2VideoEmbedUrl;
 
+        // Imagen real de portada para un video (no solo un ícono de "play" en un cuadro negro) —
+        // YouTube regala estas miniaturas gratis por URL directa, sin necesitar su API ni una
+        // llamada aparte; Vimeo no tiene un equivalente igual de simple/confiable sin su API, así
+        // que para Vimeo (o cualquier otro link que no sea YouTube) se usa el ícono de play como
+        // respaldo en vez de inventar o asumir una miniatura que podría no existir.
+        function leonV2VideoThumbUrl(url) {
+            if (!url) return null;
+            const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{6,})/i);
+            if (m) return 'https://img.youtube.com/vi/' + m[1] + '/hqdefault.jpg';
+            return null;
+        }
+        window.leonV2VideoThumbUrl = leonV2VideoThumbUrl;
+
+        // Construye el link final de pago de Stripe para un equipo, agregando client_reference_id
+        // (parámetro real y documentado de los Payment Links de Stripe — ver
+        // https://docs.stripe.com/payment-links/url-parameters) para poder identificar DESPUÉS, en
+        // el webhook de Stripe, qué equipo/pedido generó ese pago. Solo acepta links que de verdad
+        // empiecen con buy.stripe.com — nunca arma una URL con un dominio distinto al que el admin
+        // pegó, para no abrir por error un enlace que no sea realmente de Stripe.
+        function leonV2StripeCheckoutUrl(product) {
+            if (!product || !product.stripePaymentLink) return null;
+            const base = String(product.stripePaymentLink).trim();
+            if (!/^https:\/\/buy\.stripe\.com\//i.test(base)) return null;
+            // client_reference_id solo admite letras, números, guiones y guion bajo, hasta 200
+            // caracteres (cualquier otro valor Stripe lo descarta en silencio) — se sanea por si el
+            // id del producto trajera otro caracter.
+            const rawRef = 'WEB-' + String(product.id || '').trim() + '-' + Date.now();
+            const ref = rawRef.replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 200);
+            const sep = base.indexOf('?') !== -1 ? '&' : '?';
+            return base + sep + 'client_reference_id=' + encodeURIComponent(ref);
+        }
+        window.leonV2StripeCheckoutUrl = leonV2StripeCheckoutUrl;
+
         function renderSiteBranding() {
             const logoBox = document.getElementById('header-logo-box');
             if (logoBox) {
@@ -2887,37 +2946,54 @@
         }
 
         // ===================== GALERÍA DE PROYECTOS (editable desde el CMS) =====================
-        // Convierte lo que el admin pegue (una dirección en texto, un enlace normal de "compartir" de
-        // Google Maps, o ya un enlace de embed) en un enlace de EMBED gratuito — sin API key, sin
-        // facturación. Importante: esto NO es el Google Maps JavaScript API/Solar API que el negocio
-        // pidió quitar antes (esos sí cuestan dinero y requieren una cuenta de facturación de Google
-        // Cloud) — este es el iframe público y gratuito que cualquier sitio puede usar.
-        function leonV2BuildMapsEmbedUrl(input) {
+        // IMPORTANTE (corregido — la primera versión de esto no funcionaba de verdad): Google SOLO
+        // deja insertar un mapa dentro de un iframe, sin API key ni facturación, cuando el enlace es
+        // el que genera su propia función "Compartir → Insertar un mapa" (formato
+        // google.com/maps/EMBED?pb=...). Un enlace normal de Google Maps (el que sale en la barra de
+        // direcciones, o el de "Enviar un enlace"/"Copiar enlace") o una dirección en texto NUNCA se
+        // pueden insertar así — Google bloquea que esas páginas se muestren dentro de otra página
+        // (por seguridad, para evitar que un sitio ajeno "disfrace" el mapa de Google como si fuera
+        // suyo), sin importar qué parámetros se le agreguen a la URL. Por eso el intento anterior (que
+        // armaba un enlace con "&output=embed" a partir de cualquier cosa) se veía en blanco.
+        // Qué sí funciona, sin pagar nada:
+        // 1) El enlace de "Insertar un mapa" de verdad → si lo pegan, se muestra el mapa EN la página.
+        // 2) Para cualquier otra cosa (una dirección en texto, o un enlace que no sea de ese tipo) →
+        //    se muestra un botón "Ver en Google Maps" que abre el mapa en una pestaña nueva — no se
+        //    ve insertado en la página, pero sí funciona siempre, con solo la dirección.
+        function leonV2ExtractMapsEmbedSrc(input) {
             const trimmed = (input || '').trim();
             if (!trimmed) return '';
-            if (/^https?:\/\//i.test(trimmed)) {
-                try {
-                    const u = new URL(trimmed);
-                    if (!u.searchParams.has('output')) u.searchParams.set('output', 'embed');
-                    return u.toString();
-                } catch (e) { return trimmed; }
-            }
-            return 'https://www.google.com/maps?q=' + encodeURIComponent(trimmed) + '&output=embed';
+            // Si pegaron el <iframe ...> completo (lo más fácil para alguien sin experiencia técnica,
+            // en vez de tener que recortar solo el src="..." de adentro).
+            const iframeMatch = trimmed.match(/src=["']([^"']+)["']/i);
+            if (iframeMatch) return iframeMatch[1];
+            // El único formato de enlace que Google de verdad deja insertar gratis.
+            if (/^https?:\/\/(www\.)?google\.com\/maps\/embed/i.test(trimmed)) return trimmed;
+            return ''; // cualquier otra cosa no es insertable — se usa el botón "Ver en Google Maps" en su lugar
         }
-        // Sección pública "Nuestras Oficinas" dentro de Contacto: mapa (vía dirección pegada, sin API
-        // de pago) + fotos de oficina (vía enlace, igual que la Galería — no ocupa espacio de
-        // almacenamiento). Si el admin no ha configurado nada todavía, no se muestra nada (nunca un
-        // recuadro vacío feo).
+        // Enlace universal de Google Maps (funciona para CUALQUIER dirección en texto) que abre el
+        // mapa en una pestaña nueva — no necesita API key ni el formato especial de "Insertar un mapa".
+        function leonV2MapsSearchUrl(address) {
+            return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
+        }
+        // Sección pública "Nuestras Oficinas" dentro de Contacto: mapa insertado (si hay un enlace real
+        // de embed) o botón "Ver en Google Maps" (si solo hay la dirección) + fotos de oficina (vía
+        // enlace, igual que la Galería — no ocupa espacio de almacenamiento). Si el admin no ha
+        // configurado nada todavía, no se muestra nada (nunca un recuadro vacío feo).
         function renderOfficeSection() {
             const wrap = document.getElementById('office-section-inner');
             if (!wrap) return;
             const sc = state.siteContent || {};
-            const embedUrl = leonV2BuildMapsEmbedUrl(sc.officeAddress || '');
+            const address = (sc.officeAddress || '').trim();
+            const embedSrc = leonV2ExtractMapsEmbedSrc(sc.officeMapEmbedSrc || '');
             const photos = sc.officePhotos || [];
-            if (!embedUrl && !photos.length) { wrap.innerHTML = ''; return; }
+            if (!embedSrc && !address && !photos.length) { wrap.innerHTML = ''; return; }
+            const mapHtml = embedSrc
+                ? `<div class="office-map-frame"><iframe src="${escPublic(embedSrc)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%"></iframe></div>`
+                : (address ? `<a href="${escPublic(leonV2MapsSearchUrl(address))}" target="_blank" rel="noopener" class="office-map-button"><i class="fa-solid fa-location-dot mr-2"></i>Ver en Google Maps — ${escPublic(address)}</a>` : '');
             wrap.innerHTML = `<div class="animate-on-scroll">
                 <h4 class="font-bold text-slate-900 text-sm uppercase tracking-wider mb-4"><i class="fa-solid fa-building-flag text-brand-500 mr-1"></i> Nuestras Oficinas</h4>
-                ${embedUrl ? `<div class="office-map-frame"><iframe src="${escPublic(embedUrl)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%"></iframe></div>` : ''}
+                ${mapHtml}
                 ${photos.length ? `<div class="office-photos-strip">${photos.map(ph => `<div class="office-photo-card"><img src="${escPublic(ph.imageUrl)}" alt="${escPublic(ph.caption || 'Oficina LEON Home Solutions')}" loading="lazy">${ph.caption ? `<div class="office-photo-caption">${escPublic(ph.caption)}</div>` : ''}</div>`).join('')}</div>` : ''}
             </div>`;
         }
@@ -2966,9 +3042,11 @@
             if (!items.length) { strip.innerHTML = ''; return; }
             strip.innerHTML = `<div class="calc-showcase-label"><i class="fa-solid fa-camera-retro mr-1"></i>Lo que hacemos — proyectos reales</div>
             <div class="calc-showcase-track">${items.map(item => {
-                const ytEmbed = item.mediaType === 'video' && item.videoUrl ? leonV2VideoEmbedUrl(item.videoUrl) : null;
+                const videoThumb = item.mediaType === 'video' && item.videoUrl ? leonV2VideoThumbUrl(item.videoUrl) : null;
                 const thumb = item.mediaType === 'video'
-                    ? `<div class="calc-showcase-thumb calc-showcase-video"><i class="fa-solid fa-circle-play"></i></div>`
+                    ? (videoThumb
+                        ? `<div class="calc-showcase-thumb calc-showcase-video"><img src="${escPublic(videoThumb)}" alt="${escPublic(item.title)}" loading="lazy"><i class="fa-solid fa-circle-play"></i></div>`
+                        : `<div class="calc-showcase-thumb calc-showcase-video calc-showcase-video-noThumb"><i class="fa-solid fa-circle-play"></i></div>`)
                     : `<div class="calc-showcase-thumb"><img src="${escPublic(item.imageUrl)}" alt="${escPublic(item.title)}" loading="lazy"></div>`;
                 return `<a href="#galeria" onclick="switchView('public')" class="calc-showcase-card" title="${escPublic(item.title)}">${thumb}<div class="calc-showcase-caption">${escPublic(item.title)}</div></a>`;
             }).join('')}</div>`;
@@ -3642,7 +3720,11 @@
 
                         <div id="calc-result-anim" class="calc-result-anim"></div>
 
-                        <button type="button" onclick="addToCart('${p.id}')" class="calc-cta-btn mt-2"><i class="fa-solid fa-plus mr-1"></i> Agregar a mi propuesta</button>
+                        <div class="calc-cta-row">
+                            <button type="button" onclick="addToCart('${p.id}')" class="calc-cta-btn mt-2"><i class="fa-solid fa-plus mr-1"></i> Agregar a mi propuesta</button>
+                            ${p.stripePaymentLink ? `<a href="${escPublic(leonV2StripeCheckoutUrl(p) || p.stripePaymentLink)}" target="_blank" rel="noopener" class="calc-cta-btn-stripe"><i class="fa-solid fa-credit-card mr-1"></i> Pagar en línea ahora</a>` : ''}
+                        </div>
+                        ${p.stripePaymentLink ? `<div class="calc-disclaimer"><i class="fa-solid fa-lock mr-1"></i> "Pagar en línea" te lleva a una página segura de Stripe en una pestaña nueva para completar el pago de este equipo directamente, sin esperar una propuesta.</div>` : ''}
                         <div class="calc-disclaimer"><i class="fa-solid fa-circle-info mr-1"></i> Estimado educativo. No incluye impuestos, instalación, transporte, promociones ni descuentos vigentes. Sujeto a aprobación de crédito y evaluación en sitio. Esto no es una cotización ni una oferta de financiamiento.</div>
                     </div>
                 </div>`;
@@ -3837,15 +3919,20 @@
 /* Brutal stat bars — real numbers from state, pure CSS/JS, zero chart libraries. */
 .v2-bar-card{position:relative;background:#fff;border:1px solid #e4eef8;border-radius:22px;padding:26px;box-shadow:0 35px 80px -18px rgba(2,95,174,.28),0 0 50px -12px rgba(24,147,245,.18);overflow:hidden}
 .v2-bar-card::before{content:'';position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#025fae,#1893f5 50%,#45b0ff)}
-.v2-bar-row{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.v2-bar-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:18px}
 .v2-bar-row:last-child{margin-bottom:0}
-.v2-bar-label{width:180px;flex-shrink:0;font-size:11px;font-weight:900;color:#334155;text-transform:uppercase;letter-spacing:.04em}
-.v2-bar-track{flex-grow:1;height:16px;background:#eef6ff;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 6px rgba(2,95,174,.18)}
+.v2-bar-label{width:180px;max-width:50%;flex-shrink:0;font-size:11px;font-weight:900;color:#334155;text-transform:uppercase;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2-bar-track{flex-grow:1;min-width:36px;height:16px;background:#eef6ff;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 6px rgba(2,95,174,.18)}
 .v2-bar-fill{height:100%;border-radius:999px;width:0%;background:linear-gradient(90deg,#025fae,#1893f5 55%,#45b0ff);box-shadow:0 0 0 1px rgba(24,147,245,.25);transition:width 1.2s cubic-bezier(.16,1,.3,1);animation:v2BarGlow 2.4s ease-in-out infinite}
-.v2-bar-value{width:84px;text-align:right;flex-shrink:0;font-weight:900;font-size:12px;color:#0574d6;font-variant-numeric:tabular-nums}
+/* Antes era un ancho FIJO (84px): un monto grande como "$40,553.00" no cabía ahí y, como la
+   tarjeta (.v2-bar-card) recorta lo que se sale (overflow:hidden), el número se veía cortado a la
+   mitad en vez de mostrarse completo. Ahora es un ancho MÍNIMO — crece lo que haga falta según el
+   texto, y es la barra (que sí puede encogerse) la que cede el espacio. */
+.v2-bar-value{min-width:84px;width:auto;text-align:right;flex-shrink:0;font-weight:900;font-size:12px;color:#0574d6;font-variant-numeric:tabular-nums;white-space:nowrap}
 @keyframes v2BarGlow{0%,100%{box-shadow:0 0 14px rgba(24,147,245,.35),0 0 0 1px rgba(24,147,245,.2)}50%{box-shadow:0 0 30px rgba(24,147,245,.75),0 0 0 1px rgba(24,147,245,.4)}}
 .v2-empty{text-align:center;padding:32px 16px;color:#94a3b8;font-size:12px;font-family:monospace;border:1px dashed #cfe6fb;border-radius:16px}
-@media(max-width:640px){.v2-bar-label{width:110px;font-size:9px}.v2-bar-value{width:60px;font-size:10px}}
+@media(max-width:1100px){.v2-bar-label{width:120px;font-size:10px}.v2-bar-value{min-width:70px;font-size:11px}}
+@media(max-width:640px){.v2-bar-label{width:110px;font-size:9px}.v2-bar-value{min-width:60px;font-size:10px}}
 </style>
 
 <!-- LEON V2: Client decision / proposal modal -->
@@ -6255,7 +6342,7 @@
     return changed;
   }
 
-  const FB_LIST_COLLECTIONS = ['categories','products','users','quotes','quotesHistory','clients','trash','commissions','tickets','projects','followupTasks','properties','roofAssessments','employeeInvites','creditApps','purchaseOrders'];
+  const FB_LIST_COLLECTIONS = ['categories','products','users','quotes','quotesHistory','clients','trash','commissions','tickets','projects','followupTasks','properties','roofAssessments','employeeInvites','creditApps','purchaseOrders','stripePayments'];
   const FB_LOG_COLLECTIONS = ['auditLog','securityLog'];
   const FB_META_DOCS = ['siteContent','commissionRules','pipelineStatuses','ticketStatuses','projectStages','loginLockouts','callQuestions','caseCounter','leadStatuses','googleCalendarClientId','themeColors','legalTerms'];
   let fbApplyingRemote = false; // true mientras aplicamos un cambio QUE YA VINO de Firestore, para no reenviarlo
@@ -8590,7 +8677,7 @@
       const stageBadge=`<span class="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${stage==='Cliente'?'bg-emerald-50 text-emerald-700 border border-emerald-200':'bg-amber-50 text-amber-700 border border-amber-200'}">${stage}</span>`;
       // Quién y cuándo se registró este lead — visible para todo el equipo, no solo quien lo creó.
       const createdByLine=(c.createdBy||c.createdAt)?`<div class="mt-1"><i class="fa-solid fa-user-plus w-4 text-slate-400"></i> Registrado por <b>${esc(c.createdBy||c.consultorName||'Equipo')}</b>${c.createdAt?' · '+esc(new Date(c.createdAt).toLocaleDateString('es-PR',{year:'numeric',month:'short',day:'numeric'})):''}</div>`:'';
-      return `<div class="v2-card p-5 cursor-pointer hover:border-brand-300 transition" onclick="leonV2OpenClientDossier('${c.id}')"><div class="flex justify-between items-start"><div><div class="flex items-center gap-2 mb-1 flex-wrap">${stageBadge}${leonV2LeadStatusSelectHtml(c)}<span class="text-[9px] text-slate-400 font-mono">${esc(c.caseNumber||'')}</span></div><b class="text-sm">${esc(c.name)}</b><div class="text-xs text-slate-500">${esc(c.company||'Cliente residencial')}</div></div><div class="flex flex-col items-end gap-1"><div class="flex items-center gap-2"><span class="v2-pill">${esc(c.source||'—')}</span><button onclick="event.stopPropagation();leonV2OpenEditClient('${c.id}')" title="Editar informacion del cliente" class="text-slate-400 hover:text-brand-600 text-xs px-1"><i class="fa-solid fa-user-pen"></i></button><button onclick="event.stopPropagation();leonV2OpenCallLogForm('${c.id}')" title="Registrar llamada" class="text-slate-400 hover:text-brand-600 text-xs px-1"><i class="fa-solid fa-phone-volume"></i></button></div>${leonV2ScoreBadge(ls.tier)}</div></div><div class="text-xs text-slate-500 mt-3 space-y-1"><div><i class="fa-solid fa-envelope w-4 text-slate-400"></i> ${esc(c.email||'')}</div><div><i class="fa-solid fa-phone w-4 text-slate-400"></i> ${esc(c.phone||'—')}</div><div><i class="fa-solid fa-location-dot w-4 text-slate-400"></i> ${esc(c.municipio||'—')}</div>${createdByLine}</div>${cats.length?`<div class="flex flex-wrap gap-1 mt-3">${cats.map(cat=>`<span class="text-[9px] font-black uppercase bg-brand-50 text-brand-700 border border-brand-100 px-2 py-0.5 rounded-full">${esc(categoryLabel(cat))}</span>`).join('')}</div>`:''}<div class="flex justify-between items-center mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400"><span>${qCount} propuesta(s) · ${(c.calls||[]).length} llamada(s)</span><span>${esc(c.consultorName||'Sin consultor')}</span></div></div>`;
+      return `<div class="v2-card p-5 cursor-pointer hover:border-brand-300 transition" onclick="leonV2OpenClientDossier('${c.id}')"><div class="flex flex-wrap justify-between items-start gap-x-3 gap-y-2"><div class="min-w-0"><div class="flex items-center gap-2 mb-1 flex-wrap">${stageBadge}${leonV2LeadStatusSelectHtml(c)}<span class="text-[9px] text-slate-400 font-mono">${esc(c.caseNumber||'')}</span></div><b class="text-sm">${esc(c.name)}</b><div class="text-xs text-slate-500">${esc(c.company||'Cliente residencial')}</div></div><div class="flex flex-col items-end gap-1 shrink-0 ml-auto"><div class="flex items-center flex-wrap justify-end gap-2 max-w-[160px]"><span class="v2-pill" style="white-space:normal;line-height:1.3;text-align:right">${esc(c.source||'—')}</span><button onclick="event.stopPropagation();leonV2OpenEditClient('${c.id}')" title="Editar informacion del cliente" class="text-slate-400 hover:text-brand-600 text-xs px-1 shrink-0"><i class="fa-solid fa-user-pen"></i></button><button onclick="event.stopPropagation();leonV2OpenCallLogForm('${c.id}')" title="Registrar llamada" class="text-slate-400 hover:text-brand-600 text-xs px-1 shrink-0"><i class="fa-solid fa-phone-volume"></i></button></div>${leonV2ScoreBadge(ls.tier)}</div></div><div class="text-xs text-slate-500 mt-3 space-y-1"><div><i class="fa-solid fa-envelope w-4 text-slate-400"></i> ${esc(c.email||'')}</div><div><i class="fa-solid fa-phone w-4 text-slate-400"></i> ${esc(c.phone||'—')}</div><div><i class="fa-solid fa-location-dot w-4 text-slate-400"></i> ${esc(c.municipio||'—')}</div>${createdByLine}</div>${cats.length?`<div class="flex flex-wrap gap-1 mt-3">${cats.map(cat=>`<span class="text-[9px] font-black uppercase bg-brand-50 text-brand-700 border border-brand-100 px-2 py-0.5 rounded-full">${esc(categoryLabel(cat))}</span>`).join('')}</div>`:''}<div class="flex justify-between items-center mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400"><span>${qCount} propuesta(s) · ${(c.calls||[]).length} llamada(s)</span><span>${esc(c.consultorName||'Sin consultor')}</span></div></div>`;
     }).join(''):'<div class="v2-empty col-span-full">No hay clientes que coincidan. El expediente se crea automáticamente al generar una propuesta.</div>';
   }
   window.renderClientsList=renderClientsList;
@@ -9635,8 +9722,10 @@
       <div class="flex gap-3 mt-5 flex-wrap"><button onclick="leonV2SaveThemeColors()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-brand-400 text-white text-xs font-black uppercase tracking-wider"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar colores</button><button onclick="leonV2ResetThemeColors()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-black uppercase text-slate-500 hover:text-red-500"><i class="fa-solid fa-rotate-left mr-1"></i>Restaurar colores originales</button></div>
     </div>
     <div class="v2-card p-6 mt-6"><div class="flex items-center justify-between mb-2 flex-wrap gap-2"><div><h3 class="text-xl font-black text-slate-900">Galería de Proyectos</h3><p class="text-xs text-slate-500 mt-1">Cambia las fotos y el texto que se muestran en "Nuestro Trabajo" del sitio público.</p></div><button onclick="addCmsGalleryItem()" class="bg-ink-900 hover:bg-ink-800 text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider"><i class="fa-solid fa-plus mr-1"></i>Añadir foto</button></div><div id="cms-gallery-list" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4"></div></div>
-    <div class="v2-card p-6 mt-6"><div class="flex items-center justify-between mb-2 flex-wrap gap-2"><div><h3 class="text-xl font-black text-slate-900"><i class="fa-solid fa-building-flag text-brand-500 mr-2"></i>Nuestras Oficinas</h3><p class="text-xs text-slate-500 mt-1">Dirección para el mapa (Google Maps gratuito, sin tarjeta ni API de pago) y fotos de la oficina que se muestran en "Contacto" del sitio público.</p></div></div>
-      <div class="mt-4"><label class="text-[10px] font-black uppercase text-slate-500">Dirección de la oficina (o pega un enlace de Google Maps)</label><input type="text" id="cms-office-address" value="${esc(state.siteContent.officeAddress||'')}" placeholder="Ej. 123 Calle Principal, San Juan, PR 00901" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3 text-sm"><button type="button" onclick="handleCmsOfficeAddressSave()" class="mt-2 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-black uppercase tracking-wider"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar dirección</button><p class="text-[9px] text-slate-400 mt-1">Esto usa el mapa gratuito de Google (sin cuenta de facturación) — distinto del servicio de pago (Google Maps JavaScript API/Solar API) que se quitó antes de Roof Intelligence.</p></div>
+    <div class="v2-card p-6 mt-6"><div class="flex items-center justify-between mb-2 flex-wrap gap-2"><div><h3 class="text-xl font-black text-slate-900"><i class="fa-solid fa-building-flag text-brand-500 mr-2"></i>Nuestras Oficinas</h3><p class="text-xs text-slate-500 mt-1">Dirección, mapa y fotos de la oficina que se muestran en "Contacto" del sitio público.</p></div></div>
+      <div class="mt-4"><label class="text-[10px] font-black uppercase text-slate-500">Dirección de la oficina</label><input type="text" id="cms-office-address" value="${esc(state.siteContent.officeAddress||'')}" placeholder="Ej. 123 Calle Principal, San Juan, PR 00901" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3 text-sm"><p class="text-[9px] text-slate-400 mt-1">Con solo esto ya aparece un botón "Ver en Google Maps" en Contacto que abre el mapa en una pestaña nueva — funciona siempre, con cualquier dirección.</p></div>
+      <div class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-100"><label class="text-[10px] font-black uppercase text-amber-700">Para que el mapa se vea INSERTADO en la página (opcional)</label><p class="text-[10px] text-amber-800 mt-1 leading-relaxed">Un enlace normal de Google Maps (el que copias de la barra de direcciones o de "Enviar un enlace") NO se puede insertar así — Google lo bloquea. El único que sí funciona, gratis, es el que genera la propia función de Google:<br>1) Busca tu oficina en <a href="https://www.google.com/maps" target="_blank" rel="noopener" class="underline font-bold">Google Maps</a>.<br>2) Pulsa <b>Compartir</b> → pestaña <b>Insertar un mapa</b> (no "Enviar un enlace").<br>3) Copia el código HTML que te da (o solo el enlace que empieza con <code>google.com/maps/embed?...</code>) y pégalo abajo.</p><textarea id="cms-office-embed" rows="2" placeholder='Pega aquí el código <iframe ...> o el enlace que empieza con https://www.google.com/maps/embed?...' class="w-full mt-2 border border-amber-200 rounded-xl px-3 py-2 text-xs bg-white">${esc(state.siteContent.officeMapEmbedSrc||'')}</textarea></div>
+      <button type="button" onclick="handleCmsOfficeAddressSave()" class="mt-3 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-black uppercase tracking-wider"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar dirección y mapa</button>
       <div class="mt-6"><div class="flex items-center justify-between flex-wrap gap-2"><label class="text-[10px] font-black uppercase text-slate-500">Fotos de la oficina (vía enlace — no ocupa espacio de almacenamiento)</label><button type="button" onclick="addCmsOfficePhoto()" class="bg-ink-900 hover:bg-ink-800 text-white px-3 py-2 rounded-xl font-bold text-[10px] uppercase tracking-wider"><i class="fa-solid fa-plus mr-1"></i>Añadir foto de oficina</button></div><div id="cms-office-photos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3"></div></div>
     </div>`;
     renderSiteBranding();
@@ -9646,9 +9735,21 @@
   }
   window.handleCmsOfficeAddressSave=function(){
     state.siteContent.officeAddress=(document.getElementById('cms-office-address').value||'').trim();
+    const embedRaw=(document.getElementById('cms-office-embed')?.value||'').trim();
+    state.siteContent.officeMapEmbedSrc=embedRaw;
     renderOfficeSection();
     if(typeof window.leonV2SyncMeta==='function')window.leonV2SyncMeta('siteContent');
-    showToast('Dirección de oficina guardada — ya aparece el mapa en Contacto.','success');
+    // Avisa claramente cuál de los dos quedó activo, para que no piensen que algo falló si pegaron
+    // un enlace que Google no deja insertar (ver nota ámbar de arriba) — en ese caso se guarda igual
+    // la dirección y se usa el botón "Ver en Google Maps", nunca se deja el mapa en blanco sin avisar.
+    const gotRealEmbed = embedRaw && typeof leonV2ExtractMapsEmbedSrc==='function' && leonV2ExtractMapsEmbedSrc(embedRaw);
+    if(embedRaw && !gotRealEmbed){
+      showToast('Guardado. Pero ese enlace no es del tipo "Insertar un mapa" de Google, así que no se puede mostrar insertado — por ahora se usará el botón "Ver en Google Maps" con la dirección.','warning');
+    } else if(gotRealEmbed){
+      showToast('Dirección y mapa guardados — ya se ve insertado en Contacto.','success');
+    } else {
+      showToast('Dirección guardada — ya aparece el botón "Ver en Google Maps" en Contacto.','success');
+    }
   };
   window.addCmsOfficePhoto=function(){
     if(!state.siteContent.officePhotos) state.siteContent.officePhotos=[];
@@ -9701,13 +9802,31 @@
     document.getElementById('v2-main').innerHTML=`<div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h3 class="text-xl font-black text-slate-900">Reportes</h3><p class="text-xs text-slate-500 mt-1">Aceptadas/rechazadas/ganancia mostradas para: <b>${esc(monthLabel)}</b> — el pipeline activo siempre es "ahora mismo".</p></div>${leonV2MonthSelectHtml('v2-reports-month', [histAll], selectedMonth)}</div>
     <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">${kpi('Ganancia del mes',money(gananciaMes),monthLabel,'fa-sack-dollar')}${kpi('Conversión',conv+'%',totalResolved?aceptadas+' de '+totalResolved+' resueltas — '+monthLabel:'Sin datos en '+monthLabel,'fa-percent')}${kpi('Aceptadas',aceptadas,monthLabel,'fa-circle-check')}${kpi('Rechazadas',rechazadas,monthLabel,'fa-circle-xmark')}</div>
     <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">${kpi('Pipeline Activo',money(active.reduce((s,q)=>s+Number(leonV2ComputeTotal(q).total||0),0)),active.length+' propuestas — ahora mismo','fa-filter-circle-dollar')}</div>
-    <div class="grid xl:grid-cols-2 gap-6 mt-6"><div class="v2-bar-card"><h3 class="font-black text-slate-900 text-sm mb-6 flex items-center gap-2"><i class="fa-solid fa-chart-simple text-brand-500"></i> Pipeline Activo por Estado</h3><div id="v2-bars-pipeline"></div></div><div class="v2-bar-card"><h3 class="font-black text-slate-900 text-sm mb-6 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-brand-500"></i> Valor de Catálogo por Categoría</h3><div id="v2-bars-cat"></div></div></div><div class="v2-bar-card mt-6"><h3 class="font-black text-slate-900 text-sm mb-6 flex items-center gap-2"><i class="fa-solid fa-credit-card text-brand-500"></i> Volumen por Tipo de Pago — ${esc(monthLabel)}</h3><div id="v2-bars-pay"></div></div>${isAdmin?`<div class="v2-card p-6 mt-6"><h3 class="font-black text-slate-900 text-sm mb-4 flex items-center gap-2"><i class="fa-solid fa-trophy text-brand-500"></i> Ranking de Vendedores — ${esc(monthLabel)}</h3><div id="v2-vendor-ranking" class="overflow-x-auto"></div></div>`:''}`;
+    <div class="grid xl:grid-cols-2 gap-6 mt-6"><div class="v2-bar-card"><h3 class="font-black text-slate-900 text-sm mb-6 flex items-center gap-2"><i class="fa-solid fa-chart-simple text-brand-500"></i> Pipeline Activo por Estado</h3><div id="v2-bars-pipeline"></div></div><div class="v2-bar-card"><h3 class="font-black text-slate-900 text-sm mb-6 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-brand-500"></i> Valor de Catálogo por Categoría</h3><div id="v2-bars-cat"></div></div></div><div class="v2-bar-card mt-6"><h3 class="font-black text-slate-900 text-sm mb-6 flex items-center gap-2"><i class="fa-solid fa-credit-card text-brand-500"></i> Volumen por Tipo de Pago — ${esc(monthLabel)}</h3><div id="v2-bars-pay"></div></div>${isAdmin?`<div class="v2-card p-6 mt-6"><h3 class="font-black text-slate-900 text-sm mb-4 flex items-center gap-2"><i class="fa-solid fa-trophy text-brand-500"></i> Ranking de Vendedores — ${esc(monthLabel)}</h3><div id="v2-vendor-ranking" class="overflow-x-auto"></div></div>`:''}${isAdmin?`<div class="v2-card p-6 mt-6"><div class="flex items-center justify-between flex-wrap gap-2 mb-1"><h3 class="font-black text-slate-900 text-sm flex items-center gap-2"><i class="fa-solid fa-credit-card text-brand-500"></i> Pagos en línea (Stripe)</h3><span class="v2-pill" title="Esta lista solo se llena si ya configuraste el webhook de Stripe — ver la guía de implementación.">Automático solo con webhook activo</span></div><p class="text-xs text-slate-500 mb-4">Pagos recibidos directo por "Pagar en línea" en el catálogo público. Si un pago no aparece aquí poco después de hacerse, revisa el panel de Stripe directamente — ahí siempre queda el registro real.</p><div id="v2-stripe-payments-list" class="overflow-x-auto"></div></div>`:''}`;
     document.getElementById('v2-bars-pipeline').innerHTML=v2Bars(pipelineBars);
     document.getElementById('v2-bars-cat').innerHTML=v2Bars(catBars);
     document.getElementById('v2-bars-pay').innerHTML=payBars.length?v2Bars(payBars):'<div class="v2-empty">Sin cotizaciones registradas en '+esc(monthLabel)+'.</div>';
     animateV2Bars();
-    if(isAdmin) renderVendorRanking(hist);
+    if(isAdmin){ renderVendorRanking(hist); renderStripePaymentsList(); }
   }
+
+  // Lista de pagos recibidos vía Stripe Payment Links — llenada por el webhook de Stripe (ver guía
+  // de implementación aparte), NUNCA escrita por este navegador: la Cloud Function de Stripe es la
+  // única fuente de verdad sobre si un pago de verdad se completó. Mientras ese webhook no esté
+  // desplegado, esta lista simplemente se ve vacía (y el texto de arriba ya lo explica), en vez de
+  // fingir que hay pagos confirmados cuando no los hay.
+  function renderStripePaymentsList(){
+    const box=document.getElementById('v2-stripe-payments-list'); if(!box) return;
+    const rows=(state.stripePayments||[]).slice().sort((a,b)=>new Date(b.receivedAt||0)-new Date(a.receivedAt||0));
+    if(!rows.length){ box.innerHTML='<div class="v2-empty">Sin pagos de Stripe registrados todavía.</div>'; return; }
+    box.innerHTML=`<table class="w-full v2-table"><thead><tr><th>Fecha</th><th>Monto</th><th>Correo del cliente</th><th>Referencia</th><th>Ver en Stripe</th></tr></thead><tbody>${rows.map(r=>{
+      const when=r.receivedAt?new Date(r.receivedAt).toLocaleString('es-PR',{dateStyle:'short',timeStyle:'short'}):'—';
+      const amount=(typeof r.amountTotal==='number')?money(r.amountTotal/100):'—';
+      const dashUrl=r.paymentIntentId?('https://dashboard.stripe.com/payments/'+encodeURIComponent(r.paymentIntentId)):(r.sessionId?('https://dashboard.stripe.com/payments?query='+encodeURIComponent(r.sessionId)):'');
+      return `<tr><td>${esc(when)}</td><td><b>${esc(amount)}</b></td><td>${esc(r.customerEmail||'—')}</td><td class="font-mono text-[10px]">${esc(r.clientReferenceId||'—')}</td><td>${dashUrl?`<a href="${esc(dashUrl)}" target="_blank" rel="noopener" class="text-brand-600 hover:text-brand-800 font-bold"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Abrir</a>`:'—'}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+  window.renderStripePaymentsList=renderStripePaymentsList;
 
   // Ranking de vendedores: propuestas generadas, aceptadas, tasa de conversión y valor total
   // cerrado, calculado en tiempo real de state.users + state.quotesHistory (respeta el mes elegido
