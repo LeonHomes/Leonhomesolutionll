@@ -7178,11 +7178,13 @@
   // fija por cada equipo (ver leonV2GenerateProductPreviewPages, botón "Generar vista previa para
   // compartir" en Catálogo) con la foto/nombre/precio de ESE equipo ya puestos en el HTML, que al
   // abrirse de inmediato manda al visitante a la ficha real e interactiva de siempre. Por eso el
-  // link que se comparte ahora apunta a esa página (/p/ID.html) en vez de a la ficha directa —
-  // IMPORTANTE: esa página solo existe si ya se generó y se subió a GitHub; si es un equipo nuevo
-  // que todavía no se generó, el link da error hasta que se genere y se suba.
+  // link que se comparte ahora apunta a esa página (ID.html, directo en la raíz del sitio, junto a
+  // index.html y og-image.png — SIN carpeta aparte, para que subirla a GitHub sea el mismo gesto
+  // simple de "Add file → Upload files" que ya usaron para el og-image.png) en vez de a la ficha
+  // directa. IMPORTANTE: esa página solo existe si ya se generó y se subió a GitHub; si es un
+  // equipo nuevo que todavía no se generó, el link da error hasta que se genere y se suba.
   window.leonV2ShareProductLink=(id)=>{
-    const url=location.origin+'/p/'+encodeURIComponent(id)+'.html';
+    const url=location.origin+'/'+encodeURIComponent(id)+'.html';
     const done=()=>{ if(typeof showToast==='function') showToast('Enlace copiado. Si es la primera vez que compartes ESTE equipo, recuerda generar y subir sus páginas de vista previa primero (botón "Generar vista previa para compartir" en Catálogo) para que WhatsApp muestre su foto.','success'); };
     const fail=()=>{ if(typeof showToast==='function') showToast('No se pudo copiar automático. Aquí está el enlace: '+url,'warning'); };
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(fail); }
@@ -7203,10 +7205,11 @@
   window.leonV2ResolveProductOgImage=leonV2ResolveProductOgImage; // expuesto para pruebas automatizadas (función pura, sin efectos secundarios)
   // Genera la página chiquita y fija de cada equipo visible del catálogo (ver comentario junto a
   // leonV2ShareProductLink) y las descarga una por una al navegador del admin — de ahí se arrastran
-  // TODAS a la carpeta "p" del repositorio de GitHub (si no existe esa carpeta, se crea sola al
-  // subir el primer archivo con ese nombre de carpeta). Hay que repetir este paso cada vez que se
-  // agregue un equipo nuevo o se le cambie la foto principal a uno ya existente — mientras tanto,
-  // los equipos que no se toquen siguen funcionando con su página ya generada, sin romperse.
+  // TODAS directo a la raíz del repositorio de GitHub, junto a index.html y og-image.png (el mismo
+  // botón "Add file → Upload files" que ya usaron para subir la foto de marca, sin ninguna carpeta
+  // nueva que crear). Hay que repetir este paso cada vez que se agregue un equipo nuevo o se le
+  // cambie la foto principal a uno ya existente — mientras tanto, los equipos que no se toquen
+  // siguen funcionando con su página ya generada, sin romperse.
   window.leonV2GenerateProductPreviewPages=function(){
     const list=(state.products||[]).filter(p=>!p.oculto);
     if(!list.length){ if(typeof showToast==='function') showToast('No hay equipos visibles en el catálogo para generar.','warning'); return; }
@@ -7217,7 +7220,7 @@
       const desc=esc(descRaw.length>200?descRaw.slice(0,197)+'...':descRaw);
       const img=esc(leonV2ResolveProductOgImage(p));
       const liveUrl='/?producto='+encodeURIComponent(p.id)+'#catalogo';
-      const canonical=esc(siteOrigin+'/p/'+encodeURIComponent(p.id)+'.html');
+      const canonical=esc(siteOrigin+'/'+encodeURIComponent(p.id)+'.html');
       const html=`<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${title}</title>
 <meta property="og:type" content="product"><meta property="og:site_name" content="LEON Home Solutions">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}">
@@ -7236,7 +7239,7 @@
       a.download=p.id+'.html';
       setTimeout(()=>{ document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }, i*180);
     });
-    if(typeof showToast==='function') showToast('Generando '+list.length+' página(s)... se van a descargar una por una. Después, arrástralas TODAS juntas a una carpeta llamada "p" dentro de tu repositorio de GitHub (junto a index.html) y haz "Commit changes".','info');
+    if(typeof showToast==='function') showToast('Generando '+list.length+' página(s)... se van a descargar una por una. Después, arrástralas TODAS a GitHub en el mismo lugar donde está index.html (junto a él, sin carpeta nueva) y haz "Commit changes".','info');
   };
   window.leonV2OpenProduct=(id)=>{
     const p=products().find(x=>x.id===id); if(!p)return;
