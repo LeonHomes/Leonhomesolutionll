@@ -4226,6 +4226,17 @@
 <!-- LEON V2: product detail -->
 <div id="leon-v2-product-modal" class="v2-modal"><div class="v2-modal-box overflow-hidden"><div id="v2-product-detail"></div></div></div>
 
+<!-- Reporte real: "deberías agregar una opción para poder agrandar la imagen... si le das click a
+     la imagen se agranda la imagen completa" — esto abre la foto a pantalla completa, SIN recortar
+     (object-fit:contain aquí, a propósito distinto de object-fit:cover en la caja chica), porque el
+     punto de esta ventana es precisamente poder ver la foto completa tal cual es. -->
+<div id="leon-v2-image-lightbox" class="v2-modal" style="background:rgba(3,10,20,.92)" onclick="if(event.target===this) window.leonV2Close('leon-v2-image-lightbox')">
+  <div style="position:relative;max-width:94vw;max-height:92vh">
+    <button type="button" onclick="window.leonV2Close('leon-v2-image-lightbox')" style="position:absolute;top:-44px;right:0" class="text-white text-3xl leading-none" title="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+    <img id="leon-v2-image-lightbox-img" src="" alt="" style="max-width:94vw;max-height:92vh;width:auto;height:auto;object-fit:contain;border-radius:12px;display:block">
+  </div>
+</div>
+
 <!-- LEON V2: client portal preview -->
 <div id="leon-v2-client-portal" class="v2-modal"><div class="v2-modal-box p-6 md:p-8 max-w-5xl"><div id="v2-client-portal-content"></div></div></div>
 
@@ -7058,6 +7069,21 @@
   };
 
   window.leonV2Close=id=>{const el=document.getElementById(id); if(!el)return; el.classList.remove('show'); el.style.zIndex='';};
+  // Reporte real: "si le das click a la imagen se agranda la imagen completa" — abre la MISMA foto
+  // (la grande del visor, no las miniaturas) a pantalla completa. A propósito usa object-fit:contain
+  // (ver #leon-v2-image-lightbox-img) y NO cover: aquí el objetivo es ver la foto COMPLETA sin
+  // recortar nada, al revés de la caja chica del visor (esa sí recorta para llenar el espacio).
+  // Lee la URL directo de v2ProductMediaState (en vez de recibirla como argumento) para no tener
+  // que incrustar la URL de la foto (que puede traer comillas u otros caracteres) dentro de un
+  // atributo onclick="" — mismo motivo por el que leonV2SetProductMedia recibe un índice, no la URL.
+  window.leonV2OpenImageLightbox=()=>{
+    const st=v2ProductMediaState; if(!st)return;
+    const m=st.media[st.idx]||st.media[0];
+    if(!m || !m.url) return;
+    const img=document.getElementById('leon-v2-image-lightbox-img');
+    if(img) img.src=m.url;
+    open('leon-v2-image-lightbox');
+  };
   window.leonV2CloseChoice=()=>leonV2Close('leon-v2-proposal-choice');
   window.leonV2CloseClientForm=()=>{v2ConsumptionOnlyMode=false;const banner=document.getElementById('v2-consumption-banner');if(banner)banner.classList.add('hidden');leonV2Close('leon-v2-client-form');};
   function products(){return (window.state&&state.products)||[]}
@@ -7103,7 +7129,7 @@
     const st=v2ProductMediaState; if(!st)return;
     const m=st.media[st.idx]||st.media[0];
     const mainEl=document.getElementById('v2-product-media-main');
-    if(mainEl) mainEl.innerHTML = m&&m.type==='video' ? leonV2VideoEmbedHtml(m.url) : (m&&m.url ? `<img src="${esc(m.url)}" alt="" onerror="this.style.display='none'">` : `<div class="text-center"><div class="text-4xl mb-3">⚡</div><div class="font-black text-xl">${esc(st.name||'')}</div></div>`);
+    if(mainEl) mainEl.innerHTML = m&&m.type==='video' ? leonV2VideoEmbedHtml(m.url) : (m&&m.url ? `<img src="${esc(m.url)}" alt="" onerror="this.style.display='none'" onclick="window.leonV2OpenImageLightbox()" style="cursor:zoom-in" title="Click para ver la foto completa">` : `<div class="text-center"><div class="text-4xl mb-3">⚡</div><div class="font-black text-xl">${esc(st.name||'')}</div></div>`);
     const thumbsEl=document.getElementById('v2-product-media-thumbs');
     if(thumbsEl){
       thumbsEl.innerHTML=st.media.map((mm,i)=>mm.type==='video'
@@ -7144,12 +7170,73 @@
   // cualquier visitante. No necesita cuenta ni clave, porque esta ficha YA es pública (el mismo
   // botón "Ver detalle / video" del catálogo público, ver window.leonV2OpenProduct). Ver
   // leonV2TryOpenSharedProductLink (arriba, bloque clásico) para cómo se abre sola al llegar.
+  // Reporte real: "cuando comparta el link... debería aparecer la imagen de lo que hay dentro, tipo
+  // si es un producto aparezca la foto del producto encima" — WhatsApp/Facebook arman esa "tarjeta"
+  // leyendo el HTML tal cual está guardado en el servidor, SIN ejecutar nada de este sistema, así
+  // que no hay forma de que la foto cambie sola según el producto en un sitio 100% estático (sin
+  // servidor) como este. La solución real, acordada con el negocio: generar, UNA página chiquita y
+  // fija por cada equipo (ver leonV2GenerateProductPreviewPages, botón "Generar vista previa para
+  // compartir" en Catálogo) con la foto/nombre/precio de ESE equipo ya puestos en el HTML, que al
+  // abrirse de inmediato manda al visitante a la ficha real e interactiva de siempre. Por eso el
+  // link que se comparte ahora apunta a esa página (/p/ID.html) en vez de a la ficha directa —
+  // IMPORTANTE: esa página solo existe si ya se generó y se subió a GitHub; si es un equipo nuevo
+  // que todavía no se generó, el link da error hasta que se genere y se suba.
   window.leonV2ShareProductLink=(id)=>{
-    const url=location.origin+location.pathname+'?producto='+encodeURIComponent(id)+'#catalogo';
-    const done=()=>{ if(typeof showToast==='function') showToast('Enlace copiado — pégalo donde quieras enviárselo a tu cliente.','success'); };
+    const url=location.origin+'/p/'+encodeURIComponent(id)+'.html';
+    const done=()=>{ if(typeof showToast==='function') showToast('Enlace copiado. Si es la primera vez que compartes ESTE equipo, recuerda generar y subir sus páginas de vista previa primero (botón "Generar vista previa para compartir" en Catálogo) para que WhatsApp muestre su foto.','success'); };
     const fail=()=>{ if(typeof showToast==='function') showToast('No se pudo copiar automático. Aquí está el enlace: '+url,'warning'); };
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(fail); }
     else { fail(); }
+  };
+  // Elige la mejor foto para la tarjeta de vista previa de UN equipo: tiene que ser una URL http(s)
+  // de verdad (WhatsApp/Facebook NUNCA aceptan "data:..." como og:image, solo URLs reales) — si la
+  // foto principal es una foto subida como archivo (queda guardada como "data:..."), se prueban las
+  // fotos extra del equipo por si alguna SÍ es una URL real; si ninguna lo es, se usa el banner
+  // genérico de la marca en vez de dejarlo sin imagen.
+  function leonV2ResolveProductOgImage(p){
+    const isRealUrl=u=>typeof u==='string' && /^https?:\/\//i.test(u);
+    if(isRealUrl(p.image)) return p.image;
+    const extra=(Array.isArray(p.images)?p.images:[]).find(isRealUrl);
+    if(extra) return extra;
+    return location.origin+'/og-image.png';
+  }
+  window.leonV2ResolveProductOgImage=leonV2ResolveProductOgImage; // expuesto para pruebas automatizadas (función pura, sin efectos secundarios)
+  // Genera la página chiquita y fija de cada equipo visible del catálogo (ver comentario junto a
+  // leonV2ShareProductLink) y las descarga una por una al navegador del admin — de ahí se arrastran
+  // TODAS a la carpeta "p" del repositorio de GitHub (si no existe esa carpeta, se crea sola al
+  // subir el primer archivo con ese nombre de carpeta). Hay que repetir este paso cada vez que se
+  // agregue un equipo nuevo o se le cambie la foto principal a uno ya existente — mientras tanto,
+  // los equipos que no se toquen siguen funcionando con su página ya generada, sin romperse.
+  window.leonV2GenerateProductPreviewPages=function(){
+    const list=(state.products||[]).filter(p=>!p.oculto);
+    if(!list.length){ if(typeof showToast==='function') showToast('No hay equipos visibles en el catálogo para generar.','warning'); return; }
+    const siteOrigin=location.origin;
+    list.forEach((p,i)=>{
+      const title=esc((p.name||'Equipo')+' | LEON Home Solutions');
+      const descRaw=(p.desc||'Solución profesional para mejorar el rendimiento y confort de su propiedad.').replace(/\s+/g,' ').trim();
+      const desc=esc(descRaw.length>200?descRaw.slice(0,197)+'...':descRaw);
+      const img=esc(leonV2ResolveProductOgImage(p));
+      const liveUrl='/?producto='+encodeURIComponent(p.id)+'#catalogo';
+      const canonical=esc(siteOrigin+'/p/'+encodeURIComponent(p.id)+'.html');
+      const html=`<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${title}</title>
+<meta property="og:type" content="product"><meta property="og:site_name" content="LEON Home Solutions">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}">
+<meta property="og:image" content="${img}"><meta property="og:url" content="${canonical}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${desc}"><meta name="twitter:image" content="${img}">
+<meta http-equiv="refresh" content="0; url=${esc(liveUrl)}">
+<script>location.replace(${JSON.stringify(liveUrl)});<\/script>
+</head><body>Redirigiendo a <a href="${esc(liveUrl)}">LEON Home Solutions</a>…</body></html>`;
+      const blob=new Blob([html], {type:'text/html'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      // El navegador SIEMPRE guarda esto plano en Descargas (ignora cualquier "carpeta" en el
+      // nombre) — por eso el archivo se llama solo "ID.html"; la carpeta "p" se arma después, a
+      // mano, al subirlo a GitHub (ver aviso de abajo).
+      a.download=p.id+'.html';
+      setTimeout(()=>{ document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }, i*180);
+    });
+    if(typeof showToast==='function') showToast('Generando '+list.length+' página(s)... se van a descargar una por una. Después, arrástralas TODAS juntas a una carpeta llamada "p" dentro de tu repositorio de GitHub (junto a index.html) y haz "Commit changes".','info');
   };
   window.leonV2OpenProduct=(id)=>{
     const p=products().find(x=>x.id===id); if(!p)return;
@@ -9985,7 +10072,7 @@
   }
 
   function renderCatalog(){
-    document.getElementById('v2-main').innerHTML=`<div class="v2-card p-6"><div class="flex items-center justify-between mb-6 flex-wrap gap-3"><div><h3 class="text-xl font-black text-slate-900">Gestión de Catálogo</h3><p class="text-xs text-slate-500 mt-1">Añade, edita o elimina equipos. La imagen admite URL o archivo local (se comprime automáticamente).</p></div><div class="flex gap-2"><button onclick="leonV2PrintCatalogPdf()" class="bg-white border border-brand-200 hover:border-brand-400 text-brand-700 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-file-pdf mr-1"></i>Descargar catálogo (PDF)</button><button onclick="leonV2ExportCatalogCsv()" title="Nombre, precio y comisión directa estimada de cada equipo — para uso interno del equipo" class="bg-white border border-brand-200 hover:border-brand-400 text-brand-700 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-file-csv mr-1"></i>Descargar catálogo (CSV)</button><button onclick="leonV2EmailCatalog()" class="bg-white border border-slate-200 hover:border-brand-400 text-slate-600 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-envelope mr-1"></i>Enviar por correo</button><button onclick="openCategoryModal()" class="bg-white border border-brand-200 hover:border-brand-400 text-brand-700 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-tags mr-1"></i>Categorías</button><button onclick="openProductModal()" class="bg-gradient-to-r from-brand-600 to-brand-400 text-white px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider shadow-lg shadow-brand-500/25"><i class="fa-solid fa-plus mr-1"></i>Añadir Equipo</button></div></div><div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div><div class="text-center mt-6 hidden" id="admin-products-load-more-wrap"><button onclick="loadMoreAdminProducts()" class="bg-white border-2 border-brand-200 hover:border-brand-500 text-brand-700 px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest transition">Cargar más <i class="fa-solid fa-chevron-down ml-1"></i></button></div></div>`;
+    document.getElementById('v2-main').innerHTML=`<div class="v2-card p-6"><div class="flex items-center justify-between mb-6 flex-wrap gap-3"><div><h3 class="text-xl font-black text-slate-900">Gestión de Catálogo</h3><p class="text-xs text-slate-500 mt-1">Añade, edita o elimina equipos. La imagen admite URL o archivo local (se comprime automáticamente).</p></div><div class="flex gap-2"><button onclick="leonV2PrintCatalogPdf()" class="bg-white border border-brand-200 hover:border-brand-400 text-brand-700 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-file-pdf mr-1"></i>Descargar catálogo (PDF)</button><button onclick="leonV2ExportCatalogCsv()" title="Nombre, precio y comisión directa estimada de cada equipo — para uso interno del equipo" class="bg-white border border-brand-200 hover:border-brand-400 text-brand-700 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-file-csv mr-1"></i>Descargar catálogo (CSV)</button><button onclick="leonV2EmailCatalog()" class="bg-white border border-slate-200 hover:border-brand-400 text-slate-600 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-envelope mr-1"></i>Enviar por correo</button><button onclick="openCategoryModal()" class="bg-white border border-brand-200 hover:border-brand-400 text-brand-700 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-tags mr-1"></i>Categorías</button><button onclick="window.leonV2GenerateProductPreviewPages()" title="Genera una página por cada equipo para que, al compartir su link, WhatsApp/Facebook muestren la foto de ESE equipo. Repite esto cada vez que agregues un equipo nuevo o le cambies la foto a uno existente." class="bg-white border border-brand-200 hover:border-brand-400 text-brand-700 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider"><i class="fa-solid fa-share-nodes mr-1"></i>Generar vista previa para compartir</button><button onclick="openProductModal()" class="bg-gradient-to-r from-brand-600 to-brand-400 text-white px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider shadow-lg shadow-brand-500/25"><i class="fa-solid fa-plus mr-1"></i>Añadir Equipo</button></div></div><div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div><div class="text-center mt-6 hidden" id="admin-products-load-more-wrap"><button onclick="loadMoreAdminProducts()" class="bg-white border-2 border-brand-200 hover:border-brand-500 text-brand-700 px-6 py-2.5 rounded-xl font-black text-xs uppercase tracking-widest transition">Cargar más <i class="fa-solid fa-chevron-down ml-1"></i></button></div></div>`;
     renderAdminProductsList();
   }
   // Catálogo en PDF — pensado para mostrarle al cliente un documento con fotos, precio y
