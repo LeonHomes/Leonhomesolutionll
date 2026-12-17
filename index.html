@@ -648,12 +648,13 @@
         </section>
 
         <!-- Nosotros -->
-        <section id="nosotros" class="py-24 bg-gradient-to-b from-brand-50/60 to-white">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="nosotros-section" class="py-24 bg-gradient-to-b from-brand-50/60 to-white" style="position:relative;overflow:hidden">
+            <div id="nosotros-bg-layer" style="position:absolute;inset:0;z-index:0;pointer-events:none"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" style="position:relative;z-index:1">
                 <div class="text-center max-w-3xl mx-auto mb-16 animate-on-scroll">
-                    <h2 class="eyebrow-accent inline-flex text-xs font-black uppercase tracking-widest text-brand-600 mb-2">Sobre LEON</h2>
-                    <p class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">Soluciones Robustas para un Hogar Moderno</p>
-                    <p class="text-slate-600 mt-4 leading-relaxed">Combinamos la fuerza de nuestra logística con la elegancia de equipos de alta gama para ofrecerle una experiencia inigualable en mejoras para su propiedad.</p>
+                    <h2 id="nosotros-eyebrow" class="eyebrow-accent inline-flex text-xs font-black uppercase tracking-widest text-brand-600 mb-2">Sobre LEON</h2>
+                    <p id="nosotros-heading" class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">Soluciones Robustas para un Hogar Moderno</p>
+                    <p id="nosotros-desc" class="text-slate-600 mt-4 leading-relaxed">Combinamos la fuerza de nuestra logística con la elegancia de equipos de alta gama para ofrecerle una experiencia inigualable en mejoras para su propiedad.</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8" style="perspective:1200px;">
@@ -950,6 +951,21 @@
                         <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-800"><input type="checkbox" id="prod-agotado" class="w-4 h-4 accent-brand-600"> Agotado</label>
                         <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-800"><input type="checkbox" id="prod-oculto" class="w-4 h-4 accent-red-500"> Ocultar del catálogo público</label>
                         <label class="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-800" title="Ej. baterías solares — no llevan IVU. El impuesto de la propuesta se calcula excluyendo estos equipos."><input type="checkbox" id="prod-tax-exempt" class="w-4 h-4 accent-emerald-600"> Exento de IVU (ej. baterías solares)</label>
+                    </div>
+                    <div class="bg-brand-50/60 p-3 rounded-lg border border-brand-100">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Comisión del vendedor por este equipo</label>
+                        <p class="text-[10px] text-slate-500 mb-2">Esto es lo que SOLO ven los vendedores (no los clientes) al armar una propuesta — reemplaza la regla general de comisión para este equipo específico. Si lo dejas en "Regla general", sigue usando el % de siempre (Comisiones y Nómina → Reglas de Comisión).</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="prod-commission-type" onchange="toggleProdCommissionFields()" class="glass-select w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
+                                <option value="">Regla general (%)</option>
+                                <option value="fixed">Monto fijo ($ por equipo)</option>
+                                <option value="percent">Porcentaje propio (%)</option>
+                            </select>
+                            <div id="prod-commission-value-wrap" class="hidden flex items-center gap-1">
+                                <span id="prod-commission-value-prefix" class="text-sm font-bold text-slate-400">$</span>
+                                <input type="text" inputmode="decimal" id="prod-commission-value" placeholder="Ej. 200" oninput="leonV2SanitizeDecimalInput(this)" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-slate-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
+                            </div>
+                        </div>
                     </div>
                     <div class="bg-brand-50/60 p-3 rounded-lg border border-brand-100">
                         <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Sello / distintivo en el catálogo público</label>
@@ -1349,6 +1365,30 @@
         let historialPage = 1;
         let lastRenderedCategory = 'All';
 
+        // Enlace compartible de un equipo (ej. ?producto=prod-123): si alguien abre la página con
+        // ese parámetro en la URL (lo mandó un vendedor/admin con el botón "Compartir" de la ficha
+        // del equipo, ver window.leonV2ShareProductLink), se abre esa ficha sola, sin que el cliente
+        // tenga que buscarla — y desde ahí puede seguir navegando el resto del catálogo público
+        // normal. Si el equipo todavía no está disponible en este momento exacto (por ejemplo, llegó
+        // de Firestore un instante después de este primer intento), NO se da por vencido: se vuelve
+        // a intentar cada vez que llega nueva información de la base de datos (ver
+        // leonV2RerenderAfterSync), hasta que se encuentre o hasta que ya no tenga sentido.
+        let v2SharedProductLinkConsumed = false;
+        function leonV2TryOpenSharedProductLink() {
+            if (v2SharedProductLinkConsumed) return;
+            let id;
+            try { id = new URLSearchParams(window.location.search).get('producto'); }
+            catch (e) { v2SharedProductLinkConsumed = true; return; }
+            if (!id) { v2SharedProductLinkConsumed = true; return; } // no hay nada que abrir — no sigas revisando en cada sincronización
+            const p = (state.products || []).find(x => x.id === id);
+            if (!p) return; // puede que aún no haya llegado de Firestore — se reintenta solo en el próximo sync
+            v2SharedProductLinkConsumed = true;
+            const catSection = document.getElementById('catalogo');
+            if (catSection) catSection.scrollIntoView({ block: 'start' });
+            if (typeof window.leonV2OpenProduct === 'function') window.leonV2OpenProduct(id);
+        }
+        window.leonV2TryOpenSharedProductLink = leonV2TryOpenSharedProductLink;
+
         window.addEventListener('DOMContentLoaded', () => {
             renderSiteBranding();
             renderCategoryFilters();
@@ -1356,6 +1396,7 @@
             renderProducts('All');
             renderGallery();
             renderOfficeSection();
+            renderAboutBackground();
             renderUsersList();
             renderQuotesList();
             renderHistorial();
@@ -1371,6 +1412,7 @@
             calcRenderProductGrid();
             calcUpdateTermOptions('calc-bp-provider', 'calc-bp-term-wrap', 'calc-bp-term');
             initHeroBlobParallax();
+            leonV2TryOpenSharedProductLink();
             // Confirma/corrige los colores personalizados con lo que de verdad hay en memoria ahora
             // (el <script> de arriba en <head> ya aplicó la copia en caché de este navegador, si
             // había una, para evitar el parpadeo del azul original al cargar).
@@ -2145,12 +2187,17 @@
         }
 
         // ===================== PRODUCT CRUD =====================
-        function renderAdminProductsList() {
-            const container = document.getElementById('admin-products-list');
-            if (!container) return;
-            const loadMoreWrap = document.getElementById('admin-products-load-more-wrap');
-            const pageSlice = state.products.slice(0, adminProductsPage * PAGE_SIZE);
-            container.innerHTML = pageSlice.map(p => `
+        // Reporte real: "esto debería estar organizado por categorías de producto, no así de loco
+        // como está en el sistema" — antes esto era un solo bloque con TODOS los equipos mezclados
+        // sin ningún orden visible más que "más reciente primero". Ahora se agrupan por categoría
+        // (con un encabezado "Categoría (cantidad)" por grupo), en el MISMO orden en que las
+        // categorías están definidas en Admin → Categorías — así coincide con lo que el cliente ve
+        // en los filtros del catálogo público. Dentro de cada grupo, el orden de los equipos no
+        // cambia (el más reciente primero, igual que antes). Cualquier equipo cuya categoría ya no
+        // exista como categoría oficial (texto suelto de un catálogo viejo) se agrupa al final bajo
+        // su propio nombre, para no esconder NINGÚN equipo por error.
+        function leonV2ProductCardHtml(p) {
+            return `
                 <div class="p-4 rounded-2xl border ${p.oculto ? 'prod-oculto-tag' : 'border-brand-100'} bg-white flex gap-3 shadow-sm">
                     <img src="${p.image}" class="w-16 h-16 rounded-lg object-cover border border-brand-100 shrink-0 ${p.agotado ? 'prod-agotado' : ''}">
                     <div class="flex-grow min-w-0">
@@ -2176,7 +2223,30 @@
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `;
+        }
+        function renderAdminProductsList() {
+            const container = document.getElementById('admin-products-list');
+            if (!container) return;
+            const loadMoreWrap = document.getElementById('admin-products-load-more-wrap');
+            const pageSlice = state.products.slice(0, adminProductsPage * PAGE_SIZE);
+            const groups = new Map();
+            pageSlice.forEach(p => {
+                const key = p.category || '';
+                if (!groups.has(key)) groups.set(key, []);
+                groups.get(key).push(p);
+            });
+            const orderedKeys = (state.categories || []).map(c => c.name).filter(name => groups.has(name));
+            Array.from(groups.keys()).forEach(key => { if (orderedKeys.indexOf(key) === -1) orderedKeys.push(key); });
+            container.innerHTML = orderedKeys.map(key => {
+                const items = groups.get(key);
+                const label = key ? categoryLabel(key) : 'Sin categoría';
+                return `<div class="admin-cat-group-header col-span-full flex items-center gap-2 mt-5 first:mt-0">
+                            <span class="text-xs font-black uppercase tracking-widest text-slate-700">${label}</span>
+                            <span class="text-[10px] font-bold text-slate-400">(${items.length})</span>
+                            <span class="flex-grow h-px bg-slate-100"></span>
+                        </div>` + items.map(leonV2ProductCardHtml).join('');
+            }).join('');
             if (loadMoreWrap) loadMoreWrap.classList.toggle('hidden', pageSlice.length >= state.products.length);
         }
 
@@ -2206,6 +2276,9 @@
                 document.getElementById('prod-agotado').checked = !!p.agotado;
                 document.getElementById('prod-oculto').checked = !!p.oculto;
                 document.getElementById('prod-tax-exempt').checked = !!p.taxExempt;
+                document.getElementById('prod-commission-type').value = (p.commissionType === 'fixed' || p.commissionType === 'percent') ? p.commissionType : '';
+                document.getElementById('prod-commission-value').value = (p.commissionValue != null) ? p.commissionValue : '';
+                toggleProdCommissionFields();
                 document.getElementById('prod-badge').value = p.badge || '';
                 document.getElementById('prod-badge-text').value = p.badgeText || '';
                 toggleProdBadgeFields();
@@ -2253,6 +2326,7 @@
                 document.getElementById('prod-roofseal-materials').value = '';
                 toggleRoofSealFields();
                 toggleProdBadgeFields();
+                toggleProdCommissionFields();
             }
             renderProdExtraImagesList();
             renderProdVariantsList();
@@ -2274,6 +2348,18 @@
             const comboHint = document.getElementById('prod-badge-combo-hint');
             if (textWrap) textWrap.classList.toggle('hidden', !val);
             if (comboHint) comboHint.classList.toggle('hidden', val !== 'combo');
+        }
+        // Comisión del vendedor por equipo (pedido real: "deberías determinar tipo si es por
+        // porcentaje o si es por precio del equipo") — "Regla general" (valor vacío) = sigue
+        // usando el % global de siempre (comisionRules.direct), sin ningún cambio para equipos que
+        // nunca se toquen. Solo cuando se elige "Monto fijo" o "Porcentaje propio" aparece el
+        // campo numérico, con el símbolo correcto ($ o %) según cuál esté activo.
+        function toggleProdCommissionFields() {
+            const type = document.getElementById('prod-commission-type').value;
+            const wrap = document.getElementById('prod-commission-value-wrap');
+            const prefix = document.getElementById('prod-commission-value-prefix');
+            if (wrap) wrap.classList.toggle('hidden', !type);
+            if (prefix) prefix.textContent = type === 'percent' ? '%' : '$';
         }
         function toggleRoofSealFields() {
             const isRoofSeal = document.getElementById('prod-roofseal-enabled').checked;
@@ -2310,6 +2396,11 @@
                 agotado: document.getElementById('prod-agotado').checked,
                 oculto: document.getElementById('prod-oculto').checked,
                 taxExempt: document.getElementById('prod-tax-exempt').checked,
+                // Comisión del vendedor por este equipo específico — ver leonV2ItemCommissionAmount.
+                // '' (Regla general) = sigue usando el % global de comisionRules.direct, exactamente
+                // como funcionaba antes de este campo existir.
+                commissionType: document.getElementById('prod-commission-type').value || '',
+                commissionValue: document.getElementById('prod-commission-type').value ? (Number(document.getElementById('prod-commission-value').value) || 0) : null,
                 // Sello visual del catálogo público (Pre-Order / En Oferta / Combo) — ver renderProducts
                 // y leonV2ProductBadgeHtml. badgeText opcional reemplaza la etiqueta por defecto de cada tipo.
                 badge: document.getElementById('prod-badge').value || '',
@@ -2976,6 +3067,38 @@
         function leonV2MapsSearchUrl(address) {
             return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address);
         }
+        // Fondo de foto real (vía enlace, igual que el resto de imágenes del sitio) para la sección
+        // "Sobre LEON" / "Nosotros" — pedido real: "que la pestañita con la información lleve su
+        // fondo en blanco, pero en el fondo detrás lleve otra imagen". Mientras el admin no configure
+        // nada, la sección se queda EXACTAMENTE como estaba (fondo claro, texto oscuro) — nunca se
+        // fuerza un cambio visual a nadie que no haya tocado este campo nuevo. Solo cuando hay una
+        // foto configurada se cambia a fondo oscuro con overlay (para que el texto blanco se siga
+        // leyendo bien sobre cualquier foto) y las 3 tarjetas blancas quedan flotando encima.
+        function renderAboutBackground() {
+            const sc = state.siteContent || {};
+            const section = document.getElementById('nosotros-section');
+            const bgLayer = document.getElementById('nosotros-bg-layer');
+            const eyebrow = document.getElementById('nosotros-eyebrow');
+            const heading = document.getElementById('nosotros-heading');
+            const desc = document.getElementById('nosotros-desc');
+            if (!section || !bgLayer) return;
+            const url = (sc.aboutBackgroundUrl || '').trim();
+            if (url) {
+                bgLayer.innerHTML = `<img src="${escPublic(url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" loading="lazy"><div style="position:absolute;inset:0;background:linear-gradient(160deg,rgba(10,26,46,.92),rgba(23,48,79,.85) 55%,rgba(10,26,46,.92))"></div>`;
+                section.classList.remove('bg-gradient-to-b', 'from-brand-50/60', 'to-white');
+                if (eyebrow) { eyebrow.classList.remove('text-brand-600'); eyebrow.classList.add('text-brand-200'); }
+                if (heading) { heading.classList.remove('text-slate-900'); heading.classList.add('text-white'); }
+                if (desc) { desc.classList.remove('text-slate-600'); desc.classList.add('text-white/70'); }
+            } else {
+                bgLayer.innerHTML = '';
+                section.classList.add('bg-gradient-to-b', 'from-brand-50/60', 'to-white');
+                if (eyebrow) { eyebrow.classList.add('text-brand-600'); eyebrow.classList.remove('text-brand-200'); }
+                if (heading) { heading.classList.add('text-slate-900'); heading.classList.remove('text-white'); }
+                if (desc) { desc.classList.add('text-slate-600'); desc.classList.remove('text-white/70'); }
+            }
+        }
+        window.renderAboutBackground = renderAboutBackground;
+
         // Sección pública "Nuestras Oficinas" dentro de Contacto: mapa insertado (si hay un enlace real
         // de embed) o botón "Ver en Google Maps" (si solo hay la dirección) + fotos de oficina (vía
         // enlace, igual que la Galería — no ocupa espacio de almacenamiento). Si el admin no ha
@@ -3859,7 +3982,8 @@
 .v2-nav-group-items button:hover{color:#e2e8f0;background:rgba(255,255,255,.055)}
 .v2-nav-group-items button.active{color:#fff;background:rgba(24,147,245,.18);box-shadow:none}
 .v2-nav-usercard{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-top:14px}
-.v2-nav-usercard-avatar{width:34px;height:34px;border-radius:10px;background:#1893f5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:0 0 auto}
+.v2-nav-usercard-avatar{width:34px;height:34px;border-radius:10px;background:#1893f5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:0 0 auto;overflow:hidden}
+.v2-nav-usercard-avatar img{width:100%;height:100%;object-fit:cover}
 .v2-kpi{position:relative;overflow:hidden}
 .v2-kpi:hover{transform:translateY(-2px)}
 .v2-kpi:after{content:'';position:absolute;width:90px;height:90px;border-radius:50%;right:-35px;top:-35px;background:rgba(24,147,245,.06)}
@@ -3896,7 +4020,13 @@
 .v2-modal.show{display:flex}
 .v2-modal-box{background:#fff;border-radius:26px;max-width:900px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 90px rgba(0,0,0,.3)}
 .v2-product-media{background:linear-gradient(145deg,#06111f,#12395b);min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;gap:14px}
-.v2-product-media img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:18px}
+/* Reporte real: "esta imagen debería verse como el tea[maño real] en vez de verse pequeña" — con
+   width:auto;height:auto la foto solo se mostraba a su tamaño NATURAL (sin agrandarla), así que
+   cualquier foto subida más chica que la caja se veía diminuta y flotando en el centro. Al poner
+   width/height:100% (con object-fit:contain, que ya estaba) la foto SIEMPRE llena la caja disponible
+   manteniendo su proporción — se agranda si es chica, se reduce si es grande — sin recortarla ni
+   deformarla nunca. */
+.v2-product-media img{width:100%;height:100%;object-fit:contain;border-radius:18px}
 .v2-product-media-main{width:100%;flex:1;display:flex;align-items:center;justify-content:center;min-height:320px}
 .v2-product-video-frame{width:100%;max-width:92%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000}
 .v2-product-thumbs{display:flex;gap:8px;overflow-x:auto;width:100%;padding:2px 0}
@@ -3915,7 +4045,28 @@
 .v2-variant-pill{display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;background:#fff;color:#436079;font-size:11px;font-weight:800;border:2px solid #e4edf6;cursor:pointer;transition:.15s}
 .v2-variant-pill:hover{border-color:#1893f5}
 .v2-variant-pill.active{border-color:#1893f5;background:#eef8ff;color:#0876c9}
-@media(max-width:900px){.v2-layout{grid-template-columns:1fr!important}.v2-nav{position:static}.v2-nav button{display:inline-flex;width:auto}.v2-product-media{min-height:220px}}
+/* Reporte real: "no puede ser posible que para ver bien desde el telefono tenga que rotarlo
+   horizontal" — hay dos causas típicas de esto, y ambas se arreglan aquí con CSS propio (no
+   depende de que el CDN de Tailwind compile a tiempo las clases "lg:"/"md:" que se inyectan
+   dinámicamente por JS, que es justo el tipo de cosa que a veces falla en silencio): 1) paneles de
+   dos columnas (ficha de equipo, panel de la calculadora pública) que en vez de apilarse se quedan
+   lado a lado, demasiado angostos para leer; 2) tablas (listas de propuestas, órdenes de compra,
+   etc.) más anchas que la pantalla que empujan TODA la página a los lados. */
+.v2-table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.v2-table thead,.v2-table tbody{display:table;width:100%}
+@media(max-width:900px){
+  .v2-layout{grid-template-columns:1fr!important}
+  .v2-nav{position:static}
+  .v2-nav button{display:inline-flex;width:auto}
+  .v2-product-media{min-height:220px}
+  /* Ficha de equipo (modal interno) y panel de la calculadora pública: fuerza una sola columna
+     apilada en vez de dos columnas angostas, sin importar si "grid lg:grid-cols-2"/"grid
+     md:grid-cols-2" llegaron a compilarse a tiempo. */
+  #v2-product-detail>.grid, #calc-selected-panel>.grid{display:block!important}
+  /* "gap" no hace nada en display:block — sin esto las dos mitades apiladas quedarían pegadas. */
+  #v2-product-detail>.grid>*:first-child, #calc-selected-panel>.grid>*:first-child{margin-bottom:20px}
+  #v2-product-detail .v2-product-media{border-radius:18px}
+}
 /* Brutal stat bars — real numbers from state, pure CSS/JS, zero chart libraries. */
 .v2-bar-card{position:relative;background:#fff;border:1px solid #e4eef8;border-radius:22px;padding:26px;box-shadow:0 35px 80px -18px rgba(2,95,174,.28),0 0 50px -12px rgba(24,147,245,.18);overflow:hidden}
 .v2-bar-card::before{content:'';position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#025fae,#1893f5 50%,#45b0ff)}
@@ -4929,6 +5080,42 @@
     return {subtotal, discount, install, transport, tax, total, monthly, months, financing, exemptSubtotal, taxableBase};
   }
   window.leonV2ComputeTotal=leonV2ComputeTotal; // mismo motivo que leonV2CalcFinancing: se necesita fuera de este scope.
+  // Comisión "directa" del vendedor, POR EQUIPO (pedido real del negocio: ellos ya manejaban aparte
+  // una tabla con la comisión fija de cada producto, y querían que el sistema la reconociera en vez
+  // de aplicar un % parejo sobre toda la venta). Reemplaza el cálculo anterior
+  // (saleAmount*comisionRules.direct/100) — ver leonV2GenerateCommissions más abajo.
+  //
+  // Cada equipo del catálogo puede traer su PROPIA comisión (ver prod-commission-type/value en el
+  // editor de producto): "fixed" = monto fijo en $ por CADA unidad vendida (igual que la tabla que
+  // ya manejaban), "percent" = % propio de ESE equipo. Un equipo que nunca se toque (el 99% del
+  // catálogo el primer día que se use esto) no trae ninguno de los dos — en ese caso se sigue
+  // comportando EXACTO igual que antes: se le aplica el % general (comisionRules.direct) sobre SU
+  // parte proporcional del total real de la venta (ya con impuesto, instalación, transporte y
+  // descuento repartidos entre líneas). Esto es clave: si NINGÚN equipo de la propuesta tiene
+  // comisión propia configurada, la suma de todas las líneas da MATEMÁTICAMENTE el mismo número que
+  // el cálculo viejo (total × direct%) — cero cambio de pago para cualquiera que no configure nada
+  // nuevo en el catálogo.
+  function leonV2ItemCommissionAmount(item, allocatedAmount, directPct){
+    const qty=Number(item.qty)||1;
+    if(item.commissionType==='fixed') return (Number(item.commissionValue)||0)*qty;
+    if(item.commissionType==='percent') return allocatedAmount*(Number(item.commissionValue)||0)/100;
+    return allocatedAmount*(Number(directPct)||0)/100; // sin configurar — se comporta como antes
+  }
+  window.leonV2ItemCommissionAmount=leonV2ItemCommissionAmount; // expuesto para pruebas automatizadas (función pura, sin efectos secundarios)
+  function leonV2QuoteDirectCommissionAmount(q){
+    const items=q.items||[];
+    if(!items.length) return 0;
+    const totals=leonV2ComputeTotal(q);
+    const subtotal=items.reduce((s,x)=>s+(Number(x.price)||0)*(Number(x.qty)||1),0);
+    const directPct=Number((state.commissionRules||{}).direct)||0;
+    return items.reduce((sum,it)=>{
+      const lineAmount=(Number(it.price)||0)*(Number(it.qty)||1);
+      const share=subtotal>0?(lineAmount/subtotal):(1/items.length);
+      const allocated=totals.total*share;
+      return sum+leonV2ItemCommissionAmount(it, allocated, directPct);
+    },0);
+  }
+  window.leonV2QuoteDirectCommissionAmount=leonV2QuoteDirectCommissionAmount;
   // Crea o actualiza el expediente del cliente cada vez que se genera una propuesta, sin importar
   // si vino del flujo público (leonV2SubmitClient) o del formulario interno de Vendedor
   // (handleVendorQuoteSubmit, envuelto más abajo) — un solo expediente por correo.
@@ -6390,7 +6577,12 @@
     chunks.forEach(chunk=>{
       p=p.then(()=>{
         const batch=window.__fbDb.batch();
-        chunk.forEach(w=>batch.set(w.ref, w.item));
+        // w.merge=true (ver leonV2StripHeavyTopLevelFields más abajo): el campo pesado se dejó
+        // FUERA de w.item a propósito — con merge:true, Firestore conserva lo que ya tenía
+        // guardado para ese campo (la foto buena de antes) en vez de que un .set() normal lo
+        // reemplace por nada. Sin merge:true (el caso normal, documento completo y liviano) se
+        // sigue usando .set() tal cual, sin ningún cambio de comportamiento.
+        chunk.forEach(w=> w.merge ? batch.set(w.ref, w.item, {merge:true}) : batch.set(w.ref, w.item));
         return batch.commit().then(()=>chunk.forEach(w=>leonV2SyncedCache(w.key).set(w.id, w.json)));
       });
     });
@@ -6443,6 +6635,36 @@
     return { copy: val, stripped };
   }
   window.leonV2StripHeavyFields = leonV2StripHeavyFields; // expuesto para pruebas automatizadas (función pura, sin efectos secundarios)
+  // BUG REAL arreglado aquí: leonV2StripHeavyFields (arriba) pone en null CUALQUIER foto pesada
+  // que encuentre en el documento, sin importar si esa foto ya estaba guardada bien en Firestore
+  // desde antes. Si un equipo YA tenía su foto principal sincronizada sin problema, y el usuario le
+  // agrega varias fotos extra nuevas que hacen que el documento completo ya no quepa, la versión
+  // "sin fotos pesadas" de arriba borraba TAMBIÉN la foto principal vieja que sí cabía de sobra —
+  // y como esa versión se escribía con .set() (reemplaza el documento ENTERO), la foto buena que
+  // ya estaba en la base de datos compartida se perdía para siempre ahí también. Peor aún: como
+  // leonV2SyncCollection reemplaza TODO state.products con lo que haya en Firestore en cuanto
+  // llega CUALQUIER cambio a esa colección (para que se vea igual en todos los dispositivos), ese
+  // "null" se terminaba viendo también en el propio dispositivo que lo guardó, pareciendo que
+  // "se cayeron todas las fotos" con solo añadir UN equipo nuevo.
+  //
+  // Arreglo: en vez de reemplazar el campo pesado por null y guardar esa versión completa, se dejan
+  // FUERA del documento a enviar los campos de NIVEL SUPERIOR (ej. "image", "images", "variants")
+  // que contengan alguna foto pesada — ni siquiera se tocan — y se escribe con merge:true (ver
+  // leonV2CommitInChunks) en vez de un .set() normal. Así Firestore conserva lo que ya tenía
+  // guardado para esos campos (la foto buena de antes, o nada si es un equipo nuevo) y solo
+  // actualiza los campos livianos que sí cambiaron (nombre, precio, stock, etc.) — nunca se borra
+  // una foto que ya estaba bien guardada por culpa de una foto NUEVA que no cabe.
+  function leonV2StripHeavyTopLevelFields(item) {
+    const copy = {};
+    const heavyKeys = [];
+    Object.keys(item || {}).forEach(k => {
+      const { stripped } = leonV2StripHeavyValue(item[k], 0);
+      if (stripped) { heavyKeys.push(k); } // se omite ESTE campo por completo — no se incluye en copy
+      else { copy[k] = item[k]; }
+    });
+    return { copy, heavyKeys };
+  }
+  window.leonV2StripHeavyTopLevelFields = leonV2StripHeavyTopLevelFields; // expuesto para pruebas automatizadas
   window.leonV2SyncCollection = function(key){
     if(!window.__fbDb || fbApplyingRemote) return Promise.resolve({ok:true,skipped:0,degraded:0});
     const arr = state[key];
@@ -6458,19 +6680,22 @@
         try{ json = JSON.stringify(item); }catch(e){ return; }
         if(cache.get(sid) === json) return; // sin cambios desde la última sincronización confirmada — no hace falta reescribirlo
         if(leonV2TooBigForFirestore(item, key+'/'+item.id)){
-          const {copy, stripped} = leonV2StripHeavyFields(item);
-          if(!stripped){ skipped++; return; } // no había ninguna foto/firma que quitar — de verdad no cabe
+          // Ver la nota larga junto a leonV2StripHeavyTopLevelFields: se deja el/los campo(s)
+          // pesado(s) FUERA del envío (nunca se ponen en null) y se guarda con merge:true, para
+          // que Firestore conserve la foto que ya tenía guardada en vez de perderla.
+          const {copy, heavyKeys} = leonV2StripHeavyTopLevelFields(item);
+          if(!heavyKeys.length){ skipped++; return; } // no había ningún campo pesado de nivel superior — de verdad no cabe
           let trimmedJson;
           try{ trimmedJson = JSON.stringify(copy); }catch(e){ skipped++; return; }
-          if(cache.get(sid) === trimmedJson) return; // la versión sin fotos ya está al día — nada más que hacer
-          if(leonV2TooBigForFirestore(copy, key+'/'+item.id+' (sin fotos/firma)')){ skipped++; return; } // ni así cabe
+          if(cache.get(sid) === trimmedJson) return; // la parte liviana ya está al día — nada más que hacer (evita repetir el aviso en cada guardado sin relación)
+          if(leonV2TooBigForFirestore(copy, key+'/'+item.id+' (sin '+heavyKeys.join(', ')+')')){ skipped++; return; } // ni así cabe
           degraded++;
-          writes.push({ref: window.__fbDb.collection(key).doc(sid), item: copy, key, id: sid, json: trimmedJson});
+          writes.push({ref: window.__fbDb.collection(key).doc(sid), item: copy, key, id: sid, json: trimmedJson, merge:true});
           return;
         }
         writes.push({ref: window.__fbDb.collection(key).doc(sid), item, key, id: sid, json});
       });
-      if(degraded && typeof showToast==='function') showToast('Aviso: '+degraded+' registro(s) de "'+key+'" tenían una foto/firma muy pesada para la base de datos compartida — se guardó el resto de la información (nombre, estado, etc.), pero esa foto no se sincronizó a otros dispositivos. Vuelve a subirla si hace falta.', 'warning');
+      if(degraded && typeof showToast==='function') showToast('Aviso: '+degraded+' registro(s) de "'+key+'" tenían fotos nuevas muy pesadas para la base de datos compartida — se guardó el resto de los cambios (nombre, precio, estado, etc.) y las fotos que YA estaban guardadas se quedaron intactas, pero las fotos NUEVAS que no cupieron no se agregaron. Usa fotos más livianas (o quita alguna) y guarda otra vez para que si entren.', 'warning');
       if(!writes.length) return Promise.resolve({ok:true,skipped,degraded});
       return leonV2CommitInChunks(writes).then(()=>({ok:true,skipped,degraded})).catch(err=>{ console.error('Firebase: error al sincronizar '+key, err); return {ok:false,skipped,degraded,err}; });
     }catch(err){ console.error('Firebase: error al sincronizar '+key, err); return Promise.resolve({ok:false,skipped,degraded,err}); }
@@ -6523,10 +6748,25 @@
       catch(err){ console.error('Firebase: error al sincronizar meta/'+docId, err); }
       return;
     }
-    const {copy, stripped}=leonV2StripHeavyFields(val);
-    if(!stripped || leonV2TooBigForFirestore(copy, label+' (sin fotos/video pesados)')) return; // ni así cabe — nada más que hacer
-    if(typeof showToast==='function') showToast('Aviso: una foto o video de "'+label+'" era muy pesado para la base de datos compartida — se guardó el resto de los cambios, pero esa foto/video no se sincronizó a otros dispositivos.', 'warning');
-    try{ window.__fbDb.collection('meta').doc(docId).set({data:copy}).catch(err=>console.error('Firebase: error al sincronizar meta/'+docId, err)); }
+    // Mismo arreglo que leonV2SyncCollection (ver la nota larga junto a leonV2StripHeavyTopLevelFields):
+    // si "val" (ej. el logo+banner del sitio) no cabe, NO se reemplazan las fotos/video pesados por
+    // null y se guarda esa versión — eso borraría un logo o banner que ya estaba bien guardado solo
+    // porque, por ejemplo, el banner nuevo que se acaba de subir es más pesado. En vez de eso se
+    // dejan esos campos FUERA del envío y se guarda con merge:true, para que Firestore conserve lo
+    // que ya tenía para ese campo exacto.
+    const {copy, heavyKeys}=leonV2StripHeavyTopLevelFields(val);
+    if(!heavyKeys.length || leonV2TooBigForFirestore(copy, label+' (sin '+heavyKeys.join(', ')+')')) return; // ni así cabe — nada más que hacer
+    if(typeof showToast==='function') showToast('Aviso: algo en "'+label+'" era muy pesado para la base de datos compartida — se guardó el resto de los cambios y lo que YA estaba guardado se quedó intacto, pero lo nuevo que no cupo no se agregó. Usa una foto/video más liviano y guarda otra vez.', 'warning');
+    // "data" en Firestore es UN SOLO campo del documento (un mapa) — set({data:copy}, {merge:true})
+    // no sirve para proteger campos pesados DENTRO de "data": merge:true solo evita tocar otros
+    // campos de NIVEL SUPERIOR del documento (aquí no hay ninguno más), pero seguiría reemplazando
+    // el mapa "data" completo. Por eso se usa la notación de ruta con puntos ("data.logo", etc.),
+    // que Firestore sí fusiona campo por campo dentro de un mapa — así cada campo liviano que SÍ
+    // cambió se actualiza, y cualquier campo pesado que se dejó fuera de "copy" (heavyKeys) se
+    // queda exactamente como estaba guardado, sin tocarlo.
+    const flatUpdate = {};
+    Object.keys(copy).forEach(k => { flatUpdate['data.'+k] = copy[k]; });
+    try{ window.__fbDb.collection('meta').doc(docId).set(flatUpdate, {merge:true}).catch(err=>console.error('Firebase: error al sincronizar meta/'+docId, err)); }
     catch(err){ console.error('Firebase: error al sincronizar meta/'+docId, err); }
   }
   window.leonV2SyncMeta = function(key){
@@ -6554,6 +6794,7 @@
       if(typeof window.leonV2ApplyThemeColors==='function') window.leonV2ApplyThemeColors();
       if(typeof renderGallery==='function') renderGallery();
       if(typeof renderSiteBranding==='function') renderSiteBranding();
+      if(typeof renderAboutBackground==='function' && document.getElementById('nosotros-section')) renderAboutBackground();
       if(typeof renderProducts==='function' && document.getElementById('products-grid')) renderProducts((typeof lastRenderedCategory!=='undefined' && lastRenderedCategory)?lastRenderedCategory:'All');
       // La "Calculadora de Pago Estimado" del sitio público pinta con state.products ANTES de que
       // llegue la primera respuesta de Firestore (que trae las fotos reales subidas desde el admin,
@@ -6571,6 +6812,7 @@
       // el reporte "aparecen categorías que ya no existen, y al hacer clic ahí sí se ven las nuevas".
       if(typeof renderCategoryFilters==='function' && document.getElementById('category-filters')) renderCategoryFilters();
       if(typeof renderCategorySelect==='function' && document.getElementById('prod-cat')) renderCategorySelect();
+      if(typeof window.leonV2TryOpenSharedProductLink==='function') window.leonV2TryOpenSharedProductLink();
       const internalView = document.getElementById('internal-view');
       const activeBtn = document.querySelector('#v2-nav button.active');
       if(internalView && !internalView.classList.contains('hidden') && activeBtn && activeBtn.dataset.sec && typeof leonV2OpenSection==='function'){
@@ -6867,6 +7109,19 @@
     if(idx!==-1) st.idx=idx;
     leonV2RenderProductMedia();
   };
+  // Enlace público para que un vendedor/admin se lo envíe directo a un cliente (WhatsApp, correo,
+  // etc.): abre esta MISMA página pública en el equipo exacto, con sus fotos, especificaciones y
+  // documentación — y desde ahí el cliente puede seguir viendo el resto del catálogo igual que
+  // cualquier visitante. No necesita cuenta ni clave, porque esta ficha YA es pública (el mismo
+  // botón "Ver detalle / video" del catálogo público, ver window.leonV2OpenProduct). Ver
+  // leonV2TryOpenSharedProductLink (arriba, bloque clásico) para cómo se abre sola al llegar.
+  window.leonV2ShareProductLink=(id)=>{
+    const url=location.origin+location.pathname+'?producto='+encodeURIComponent(id)+'#catalogo';
+    const done=()=>{ if(typeof showToast==='function') showToast('Enlace copiado — pégalo donde quieras enviárselo a tu cliente.','success'); };
+    const fail=()=>{ if(typeof showToast==='function') showToast('No se pudo copiar automático. Aquí está el enlace: '+url,'warning'); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(fail); }
+    else { fail(); }
+  };
   window.leonV2OpenProduct=(id)=>{
     const p=products().find(x=>x.id===id); if(!p)return;
     const variants=Array.isArray(p.variants)?p.variants:[];
@@ -6888,7 +7143,7 @@
       ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="v2-pill hover:bg-brand-100 hover:text-brand-700 transition cursor-pointer"><i class="fa-solid ${icon}"></i> ${label}</a>`
       : `<span class="v2-pill opacity-40" title="Documento no disponible todavía"><i class="fa-solid ${icon}"></i> ${label}</span>`;
     const docsHtml=[docItem(docs.ficha,'fa-file-pdf','Ficha técnica'),docItem(docs.garantia,'fa-shield','Garantía'),docItem(docs.instalacion,'fa-screwdriver-wrench','Instalación'),docItem(docs.compatibilidad,'fa-link','Compatibilidad')].join('');
-    document.getElementById('v2-product-detail').innerHTML=`<div class="grid lg:grid-cols-2"><div class="v2-product-media p-6 sm:p-8"><div id="v2-product-media-main" class="v2-product-media-main"></div>${media.length>1?`<div id="v2-product-media-thumbs" class="v2-product-thumbs"></div>`:''}</div><div class="p-7"><div class="flex justify-between gap-4"><div><div class="v2-pill">${esc(p.category||'Solución')}</div><h3 class="text-3xl font-black text-slate-900 mt-3">${esc(p.name)}</h3></div><button onclick="leonV2Close('leon-v2-product-modal')" class="text-slate-400 text-xl"><i class="fa-solid fa-xmark"></i></button></div><p class="text-slate-600 text-sm leading-relaxed mt-4">${esc(p.desc||'Solución profesional para mejorar el rendimiento y confort de su propiedad.')}</p><div class="grid grid-cols-2 gap-3 mt-6"><div class="p-4 bg-slate-50 rounded-xl"><div class="text-[10px] uppercase font-black text-slate-500">Precio</div><div id="v2-product-price-box" class="text-xl font-black text-brand-600 mt-1">${money(p.price)}</div></div><div class="p-4 bg-slate-50 rounded-xl"><div class="text-[10px] uppercase font-black text-slate-500">Disponibilidad</div><div class="font-black mt-1">${p.agotado?'Agotado':((typeof p.stock==='number')?p.stock+' en stock':'Disponible')}</div></div></div>${variants.length&&!(p.roofSealing&&p.roofSealing.enabled)?`<div class="mt-4"><div class="text-[10px] uppercase font-black text-slate-500 mb-2">Elige tu combo</div><div id="v2-product-variant-picker" class="flex flex-wrap gap-2"></div></div>`:''}<div class="mt-6">${(p.roofSealing&&p.roofSealing.enabled)?`<button onclick="leonV2Close('leon-v2-product-modal');leonV2OpenRoofSealCalc('${p.id}')" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-400 text-white font-black text-xs uppercase"><i class="fa-solid fa-calculator mr-2"></i>Cotizar sellado de techo</button>`:`<button onclick="leonV2AddProduct('${p.id}');leonV2Close('leon-v2-product-modal')" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-400 text-white font-black text-xs uppercase"><i class="fa-solid fa-plus mr-2"></i>Agregar a propuesta</button>`}</div><div class="mt-7 border-t pt-5"><div class="font-black text-sm mb-3">Documentación</div><div class="grid grid-cols-2 gap-2">${docsHtml}</div></div></div></div>`;
+    document.getElementById('v2-product-detail').innerHTML=`<div class="grid lg:grid-cols-2"><div class="v2-product-media p-6 sm:p-8"><div id="v2-product-media-main" class="v2-product-media-main"></div>${media.length>1?`<div id="v2-product-media-thumbs" class="v2-product-thumbs"></div>`:''}</div><div class="p-7"><div class="flex justify-between gap-4"><div><div class="v2-pill">${esc(p.category||'Solución')}</div><h3 class="text-3xl font-black text-slate-900 mt-3">${esc(p.name)}</h3></div><div class="flex items-center gap-2 shrink-0"><button type="button" onclick="window.leonV2ShareProductLink('${p.id}')" class="text-brand-600 hover:text-brand-800 transition text-xs font-black uppercase tracking-wider border border-brand-200 hover:border-brand-400 rounded-full px-3 py-1.5 whitespace-nowrap" title="Copiar un enlace de este equipo para enviárselo a tu cliente"><i class="fa-solid fa-share-nodes mr-1"></i>Compartir</button><button onclick="leonV2Close('leon-v2-product-modal')" class="text-slate-400 text-xl"><i class="fa-solid fa-xmark"></i></button></div></div><p class="text-slate-600 text-sm leading-relaxed mt-4">${esc(p.desc||'Solución profesional para mejorar el rendimiento y confort de su propiedad.')}</p><div class="grid grid-cols-2 gap-3 mt-6"><div class="p-4 bg-slate-50 rounded-xl"><div class="text-[10px] uppercase font-black text-slate-500">Precio</div><div id="v2-product-price-box" class="text-xl font-black text-brand-600 mt-1">${money(p.price)}</div></div><div class="p-4 bg-slate-50 rounded-xl"><div class="text-[10px] uppercase font-black text-slate-500">Disponibilidad</div><div class="font-black mt-1">${p.agotado?'Agotado':((typeof p.stock==='number')?p.stock+' en stock':'Disponible')}</div></div></div>${variants.length&&!(p.roofSealing&&p.roofSealing.enabled)?`<div class="mt-4"><div class="text-[10px] uppercase font-black text-slate-500 mb-2">Elige tu combo</div><div id="v2-product-variant-picker" class="flex flex-wrap gap-2"></div></div>`:''}<div class="mt-6">${(p.roofSealing&&p.roofSealing.enabled)?`<button onclick="leonV2Close('leon-v2-product-modal');leonV2OpenRoofSealCalc('${p.id}')" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-400 text-white font-black text-xs uppercase"><i class="fa-solid fa-calculator mr-2"></i>Cotizar sellado de techo</button>`:`<button onclick="leonV2AddProduct('${p.id}');leonV2Close('leon-v2-product-modal')" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-400 text-white font-black text-xs uppercase"><i class="fa-solid fa-plus mr-2"></i>Agregar a propuesta</button>`}</div><div class="mt-7 border-t pt-5"><div class="font-black text-sm mb-3">Documentación</div><div class="grid grid-cols-2 gap-2">${docsHtml}</div></div></div></div>`;
     leonV2RenderProductMedia();
     open('leon-v2-product-modal');
   };
@@ -7312,7 +7567,26 @@
         </aside>
         <section id="v2-main" class="min-w-0"></section>
       </div>
-    </div>`;renderNav();renderDashboard();leonV2RefreshNotifications();if(typeof window.leonV2UpdateDbStatusBadge==='function')window.leonV2UpdateDbStatusBadge();
+    </div>`;leonV2RestoreLastSection();leonV2RefreshNotifications();if(typeof window.leonV2UpdateDbStatusBadge==='function')window.leonV2UpdateDbStatusBadge();
+  }
+  // Reporte real: "si estoy trabajando en Catálogo y le doy 'Ver sitio público' y vuelvo a entrar
+  // debería llevarme de nuevo a la pestaña donde estaba" (y lo mismo al cerrar y volver a abrir el
+  // sitio) — antes buildCRM() SIEMPRE terminaba en renderDashboard() sin importar en qué sección
+  // estuviera antes, porque cada vez que se vuelve de "Ver sitio público" a Interno (ver el envoltorio
+  // de switchView más abajo) se reconstruye todo el panel desde cero con updateRoleUI()→buildCRM().
+  // Arreglo: se guarda la última sección abierta en localStorage (preferencia de ESTE navegador,
+  // nunca datos del negocio — por eso localStorage y no Firestore) cada vez que se abre una, y
+  // buildCRM() la restaura en vez de abrir siempre Dashboard — validando primero que el rol actual
+  // todavía tenga permiso de verla (si no, o si es la primera vez que se usa este navegador, se
+  // queda en Dashboard, como antes).
+  const V2_LAST_SECTION_KEY='leonV2LastSection';
+  function leonV2RestoreLastSection(){
+    let restored='dashboard';
+    try{ restored=localStorage.getItem(V2_LAST_SECTION_KEY)||'dashboard'; }catch(e){}
+    const role=(state.currentUser&&state.currentUser.role)||'Administrador';
+    const allowed=(typeof ROLE_ACCESS!=='undefined' && ROLE_ACCESS[role]) || navItems.map(x=>x[0]);
+    if(allowed.indexOf(restored)===-1) restored='dashboard';
+    leonV2OpenSection(restored);
   }
   const navItems=[['dashboard','fa-chart-pie','Dashboard'],['clients','fa-address-card','Clientes'],['calls','fa-phone-volume','Llamadas'],['calendar','fa-calendar-days','Calendario'],['pipeline','fa-filter-circle-dollar','Seguimiento de Ventas'],['creditapps','fa-file-invoice-dollar','Solicitudes de Crédito'],['ventas','fa-cash-register','Ventas Cerradas'],['historial','fa-clock-rotate-left','Historial'],['catalog','fa-boxes-stacked','Catálogo'],['roofintel','fa-house-chimney-crack','Roof Intelligence'],['proposals','fa-file-signature','Propuestas'],['purchaseorders','fa-truck-ramp-box','Órdenes de Compra'],['payroll','fa-sitemap','Comisiones'],['empleados','fa-users-gear','Empleados'],['tickets','fa-ticket','Tickets'],['projects','fa-helmet-safety','Proyectos'],['reports','fa-chart-line','Reportes'],['branding','fa-pen-ruler','Sitio Web'],['users','fa-user-shield','Usuarios'],['trash','fa-trash-can','Papelera'],['audit','fa-clipboard-list','Auditoría'],['settings','fa-gear','Configuración']];
   // Qué secciones del panel puede ver cada rol — única fuente de verdad (antes vivía inline dentro
@@ -7348,6 +7622,7 @@
   let v2CurrentSection='dashboard';
   window.leonV2OpenSection=sec=>{
     v2CurrentSection=sec;
+    try{ localStorage.setItem(V2_LAST_SECTION_KEY, sec); }catch(e){} // preferencia de este navegador — ver leonV2RestoreLastSection
     const grp=NAV_GROUPS.find(g=>g.items.includes(sec));
     if(grp) v2NavGroupsOpen[grp.key]=true;
     renderNav();
@@ -7380,7 +7655,14 @@
     // un grupo, navegar) así siempre refleja quién tiene la sesión abierta.
     const u=state.currentUser||{};
     const initials=(String(u.name||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase();
-    const initEl=document.getElementById('v2-nav-user-initials'); if(initEl) initEl.textContent=initials;
+    const initEl=document.getElementById('v2-nav-user-initials');
+    // Reporte real: "en la parte del perfil de usuario debería aparecer la foto del vendedor de la
+    // cuenta que está usando ahí para que esto esté bien profesional" — si el empleado YA tiene una
+    // foto de perfil guardada (el mismo campo photoUrl que usa el carnet de empleado, ver "Crear
+    // contrato" en Equipos/Empleados), se muestra esa foto real en vez de solo las iniciales. Si no
+    // tiene foto todavía, se queda exactamente igual que antes (las iniciales) — cero cambio visual
+    // para cualquiera que no haya subido una foto.
+    if(initEl) initEl.innerHTML = u.photoUrl ? `<img src="${esc(u.photoUrl)}" alt="">` : esc(initials);
     const nameEl=document.getElementById('v2-nav-user-name'); if(nameEl) nameEl.textContent=u.name||'Equipo LEON';
     const roleEl=document.getElementById('v2-nav-user-role'); if(roleEl) roleEl.textContent=role;
   }
@@ -9016,10 +9298,28 @@
   // Redibuja la lista editable de productos de la propuesta (copia de trabajo, ver v2PricingDraftItems)
   // dentro del CPQ: cantidad ajustable y botón de quitar por línea, con un mínimo de un producto —
   // nunca se deja guardar una propuesta sin ningún equipo.
+  // Reporte real: "si el vendedor hace su propuesta desde el Staff podrá, al ver la selección,
+  // [ver] el precio del equipo y la comisión que gana por el equipo" — esta comisión por línea es
+  // un ESTIMADO rápido mientras se arma la propuesta (precio × cantidad de esa línea, con la
+  // comisión propia del equipo si la tiene configurada en el catálogo, o el % general si no) —
+  // el monto final y exacto que de verdad se paga (que sí reparte impuesto/instalación/transporte/
+  // descuento entre líneas) se calcula al aceptarse la venta, ver leonV2QuoteDirectCommissionAmount.
+  // Solo se muestra a roles que realmente cobran esta comisión (mismo criterio que el acceso a
+  // "Comisiones y Nómina" en ROLE_ACCESS) — nunca a Call Center/Técnico, y por supuesto nunca al
+  // cliente (esta pantalla vive dentro del CRM interno, el cliente jamás la ve).
   window.leonV2RenderPricingItemsSummary=function(){
     const box=document.getElementById('v2-pricing-items-summary'); if(!box)return;
     if(!v2PricingDraftItems.length){ box.innerHTML='<div class="text-slate-400">Sin productos — agrega al menos uno abajo.</div>'; return; }
-    box.innerHTML=v2PricingDraftItems.map((i,idx)=>`<div class="flex items-center justify-between gap-2 py-1${idx>0?' border-t border-slate-200 mt-1 pt-2':''}"><div class="flex-grow"><b>${esc(i.name)}</b></div><div class="flex items-center gap-1 text-[11px] text-slate-500 flex-none">$<input type="text" inputmode="decimal" value="${i.price}" oninput="leonV2SanitizeDecimalInput(this)" onchange="leonV2PricingSetItemPrice(${idx}, this.value)" title="Precio unitario — editable" class="w-20 border border-slate-200 rounded-lg px-2 py-1 text-right font-bold text-slate-800"><span>c/u</span></div><input type="number" min="1" value="${i.qty}" onchange="leonV2PricingSetItemQty(${idx}, this.value)" class="w-16 border border-slate-200 rounded-lg px-2 py-1 text-center"><div class="w-20 text-right font-bold">${money(i.price*i.qty)}</div>${v2PricingDraftItems.length>1?`<button type="button" onclick="leonV2PricingRemoveItem(${idx})" class="text-red-500 hover:text-red-700" title="Quitar"><i class="fa-solid fa-trash"></i></button>`:''}</div>`).join('');
+    const role=(state.currentUser&&state.currentUser.role)||'';
+    const showCommission=((typeof ROLE_ACCESS!=='undefined'&&ROLE_ACCESS[role])||[]).indexOf('payroll')!==-1;
+    const directPct=Number((state.commissionRules||{}).direct)||0;
+    box.innerHTML=v2PricingDraftItems.map((i,idx)=>{
+      const lineAmount=(Number(i.price)||0)*(Number(i.qty)||1);
+      const commissionHtml=showCommission?`<div class="w-full text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1 mt-1 inline-flex items-center gap-1" title="Comisión estimada por este equipo — el monto final se confirma al aceptarse la venta, en Comisiones y Nómina."><i class="fa-solid fa-sack-dollar"></i>Tu comisión: ${money(leonV2ItemCommissionAmount(i, lineAmount, directPct))}</div>`:'';
+      return `<div class="flex items-center justify-between gap-2 py-1 flex-wrap${idx>0?' border-t border-slate-200 mt-1 pt-2':''}"><div class="flex-grow min-w-[120px]"><b>${esc(i.name)}</b>${commissionHtml}</div><div class="flex items-center gap-1 text-[11px] text-slate-500 flex-none">$<input type="text" inputmode="decimal" value="${i.price}" oninput="leonV2SanitizeDecimalInput(this)" onchange="leonV2PricingSetItemPrice(${idx}, this.value)" title="Precio unitario — editable" class="w-20 border border-slate-200 rounded-lg px-2 py-1 text-right font-bold text-slate-800"><span>c/u</span></div><input type="number" min="1" value="${i.qty}" onchange="leonV2PricingSetItemQty(${idx}, this.value)" class="w-16 border border-slate-200 rounded-lg px-2 py-1 text-center">
+      <label class="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-slate-500 flex-none cursor-pointer px-1.5 py-1 rounded-lg border ${i.taxExempt?'border-slate-200 bg-slate-50':'border-brand-200 bg-brand-50 text-brand-700'}" title="Si lo desmarcas, este equipo NO lleva IVU en ESTA propuesta — sin importar cómo esté configurado en el catálogo. Útil para clientes exentos o tratos puntuales sin impuesto."><input type="checkbox" ${i.taxExempt?'':'checked'} onchange="leonV2PricingToggleItemTax(${idx}, this.checked)" class="w-3.5 h-3.5 accent-brand-600">IVU</label>
+      <div class="w-20 text-right font-bold">${money(i.price*i.qty)}</div>${v2PricingDraftItems.length>1?`<button type="button" onclick="leonV2PricingRemoveItem(${idx})" class="text-red-500 hover:text-red-700" title="Quitar"><i class="fa-solid fa-trash"></i></button>`:''}</div>`;
+    }).join('');
   };
   window.leonV2PricingSetItemQty=function(idx, val){
     const n=Math.max(1, parseInt(val)||1);
@@ -9035,6 +9335,16 @@
     const n=Math.max(0, Number(String(val).replace(/[^0-9.]/g,''))||0);
     if(!v2PricingDraftItems[idx])return;
     v2PricingDraftItems[idx].price=n;
+    leonV2RenderPricingItemsSummary();
+    leonV2RecalcPricingPreview();
+  };
+  // Pedido real: algunos equipos sí/no llevan IVU según el TRATO específico (ej. un cliente exento,
+  // o un acuerdo puntual sin impuesto), no solo según cómo esté configurado el equipo en el catálogo
+  // (prod-tax-exempt). Este switch cambia esa condición SOLO en esta propuesta, sin tocar el
+  // catálogo — leonV2ComputeTotal ya separa gravado/exento por línea (ver x.taxExempt ahí mismo).
+  window.leonV2PricingToggleItemTax=function(idx, includeTax){
+    if(!v2PricingDraftItems[idx])return;
+    v2PricingDraftItems[idx].taxExempt=!includeTax;
     leonV2RenderPricingItemsSummary();
     leonV2RecalcPricingPreview();
   };
@@ -9659,13 +9969,22 @@
   function leonV2BuildCatalogCsvRows(){
     const list=(state.products||[]);
     const directPct=Number((state.commissionRules||{}).direct)||0;
-    return list.map(p=>({
-      Nombre:p.name||'', Categoria:categoryLabel(p.category||'Otros'), Codigo:p.code||'',
-      Precio:Number(p.price)||0, ['ComisionDirecta%']:directPct, ComisionDirectaEstimada:Math.round((Number(p.price)||0)*directPct)/100,
-      Stock:(typeof p.stock==='number')?p.stock:'', Agotado:p.agotado?'Sí':'No', OcultoDelPublico:p.oculto?'Sí':'No',
-      ExentoDeIVU:p.taxExempt?'Sí':'No',
-      FinanciamientosCompatibles:(Array.isArray(p.compatibleFinancing)&&p.compatibleFinancing.length)?p.compatibleFinancing.join(' / '):'Todos'
-    }));
+    return list.map(p=>{
+      // Si el equipo tiene su propia comisión configurada (ver prod-commission-type en el editor),
+      // se usa esa en vez de la regla general — mismo criterio que leonV2ItemCommissionAmount.
+      const hasOwn=p.commissionType==='fixed'||p.commissionType==='percent';
+      const tipo=!hasOwn?('Regla general ('+directPct+'%)'):(p.commissionType==='fixed'?'Monto fijo':'Porcentaje propio ('+(Number(p.commissionValue)||0)+'%)');
+      const estimada=!hasOwn
+        ? Math.round((Number(p.price)||0)*directPct)/100
+        : (p.commissionType==='fixed' ? (Number(p.commissionValue)||0) : Math.round((Number(p.price)||0)*(Number(p.commissionValue)||0))/100);
+      return {
+        Nombre:p.name||'', Categoria:categoryLabel(p.category||'Otros'), Codigo:p.code||'',
+        Precio:Number(p.price)||0, TipoDeComision:tipo, ComisionDirectaEstimada:estimada,
+        Stock:(typeof p.stock==='number')?p.stock:'', Agotado:p.agotado?'Sí':'No', OcultoDelPublico:p.oculto?'Sí':'No',
+        ExentoDeIVU:p.taxExempt?'Sí':'No',
+        FinanciamientosCompatibles:(Array.isArray(p.compatibleFinancing)&&p.compatibleFinancing.length)?p.compatibleFinancing.join(' / '):'Todos'
+      };
+    });
   }
   window.leonV2BuildCatalogCsvRows=leonV2BuildCatalogCsvRows; // expuesto para pruebas automatizadas (función pura, sin efectos secundarios)
   window.leonV2ExportCatalogCsv=function(){
@@ -9727,6 +10046,12 @@
       <div class="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-100"><label class="text-[10px] font-black uppercase text-amber-700">Para que el mapa se vea INSERTADO en la página (opcional)</label><p class="text-[10px] text-amber-800 mt-1 leading-relaxed">Un enlace normal de Google Maps (el que copias de la barra de direcciones o de "Enviar un enlace") NO se puede insertar así — Google lo bloquea. El único que sí funciona, gratis, es el que genera la propia función de Google:<br>1) Busca tu oficina en <a href="https://www.google.com/maps" target="_blank" rel="noopener" class="underline font-bold">Google Maps</a>.<br>2) Pulsa <b>Compartir</b> → pestaña <b>Insertar un mapa</b> (no "Enviar un enlace").<br>3) Copia el código HTML que te da (o solo el enlace que empieza con <code>google.com/maps/embed?...</code>) y pégalo abajo.</p><textarea id="cms-office-embed" rows="2" placeholder='Pega aquí el código <iframe ...> o el enlace que empieza con https://www.google.com/maps/embed?...' class="w-full mt-2 border border-amber-200 rounded-xl px-3 py-2 text-xs bg-white">${esc(state.siteContent.officeMapEmbedSrc||'')}</textarea></div>
       <button type="button" onclick="handleCmsOfficeAddressSave()" class="mt-3 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-black uppercase tracking-wider"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar dirección y mapa</button>
       <div class="mt-6"><div class="flex items-center justify-between flex-wrap gap-2"><label class="text-[10px] font-black uppercase text-slate-500">Fotos de la oficina (vía enlace — no ocupa espacio de almacenamiento)</label><button type="button" onclick="addCmsOfficePhoto()" class="bg-ink-900 hover:bg-ink-800 text-white px-3 py-2 rounded-xl font-bold text-[10px] uppercase tracking-wider"><i class="fa-solid fa-plus mr-1"></i>Añadir foto de oficina</button></div><div id="cms-office-photos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3"></div></div>
+      <div class="mt-6 p-4 rounded-xl bg-sky-50 border border-sky-100">
+        <label class="text-[10px] font-black uppercase text-sky-700">Fondo de la sección "Nosotros" (opcional)</label>
+        <p class="text-[10px] text-sky-800 mt-1 leading-relaxed">Pega aquí el enlace de una foto (de tu oficina, un trabajo terminado, etc.) para que aparezca como fondo detrás de la sección "Nosotros" en la página pública, con las tarjetas blancas encima. Si lo dejas en blanco, esa sección se queda exactamente como está ahora — no cambia nada.</p>
+        <input id="cms-about-bg" type="url" placeholder="https://..." value="${esc(state.siteContent.aboutBackgroundUrl||'')}" class="w-full mt-2 border border-sky-200 rounded-xl px-3 py-2 text-xs bg-white">
+        <button type="button" onclick="handleCmsAboutBgSave()" class="mt-3 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-black uppercase tracking-wider"><i class="fa-solid fa-floppy-disk mr-1"></i>Guardar fondo de Nosotros</button>
+      </div>
     </div>`;
     renderSiteBranding();
     leonV2ThemeColorPreview();
@@ -9749,6 +10074,17 @@
       showToast('Dirección y mapa guardados — ya se ve insertado en Contacto.','success');
     } else {
       showToast('Dirección guardada — ya aparece el botón "Ver en Google Maps" en Contacto.','success');
+    }
+  };
+  window.handleCmsAboutBgSave=function(){
+    const val=(document.getElementById('cms-about-bg')?.value||'').trim();
+    state.siteContent.aboutBackgroundUrl=val;
+    if(typeof window.renderAboutBackground==='function') window.renderAboutBackground();
+    if(typeof window.leonV2SyncMeta==='function')window.leonV2SyncMeta('siteContent');
+    if(val){
+      showToast('Fondo guardado — ya se ve en la sección "Nosotros" de la página pública.','success');
+    } else {
+      showToast('Campo vacío guardado — la sección "Nosotros" se queda con su apariencia original.','success');
     }
   };
   window.addCmsOfficePhoto=function(){
@@ -10967,7 +11303,13 @@
     return (c.type==='referido_fijo'?'Referido fijo N':'Referido N')+c.level;
   }
   function leonV2CommissionRateLabel(c){
-    return c.type==='referido_fijo' ? (money(c.flatAmount!=null?c.flatAmount:c.amount)+' fijo') : ((c.percent||0)+'%');
+    if(c.type==='referido_fijo') return money(c.flatAmount!=null?c.flatAmount:c.amount)+' fijo';
+    // Comisión directa calculada por equipo (ver leonV2QuoteDirectCommissionAmount): puede mezclar
+    // equipos con % propio, monto fijo propio, y la regla general — ya no es UN solo %, así que no
+    // tiene sentido mostrar "c.percent%" aquí (se quedaría pegado en el % general viejo aunque la
+    // venta tenga equipos con su propia comisión).
+    if(c.perEquipment) return 'según equipo';
+    return (c.percent||0)+'%';
   }
   window.leonV2CommissionTypeLabel=leonV2CommissionTypeLabel;
   window.leonV2CommissionRateLabel=leonV2CommissionRateLabel;
@@ -10986,8 +11328,13 @@
     const monthKey=leonV2QuoteMonthKey(q);
     const isSolar=leonV2IsSolarSale(q);
     if(!state.commissions) state.commissions=[];
-    if(rules.direct>0){
-      state.commissions.push({id:'com-'+Date.now()+'-d'+Math.floor(Math.random()*999), type:'directa', level:0, quoteId:q.id, saleAmount, beneficiaryId:seller.id, beneficiaryName:seller.name, percent:rules.direct, amount:saleAmount*rules.direct/100, status:'Pendiente', createdAt:now});
+    // Comisión directa POR EQUIPO en vez de un % parejo sobre toda la venta — ver
+    // leonV2QuoteDirectCommissionAmount (justo debajo de leonV2ComputeTotal). Si ningún equipo de
+    // esta propuesta tiene comisión propia configurada en el catálogo, esto da el MISMO número que
+    // antes (saleAmount*rules.direct/100) — nada cambia para quien no toque el catálogo.
+    const directAmount=leonV2QuoteDirectCommissionAmount(q);
+    if(directAmount>0){
+      state.commissions.push({id:'com-'+Date.now()+'-d'+Math.floor(Math.random()*999), type:'directa', level:0, quoteId:q.id, saleAmount, beneficiaryId:seller.id, beneficiaryName:seller.name, percent:rules.direct, perEquipment:true, amount:directAmount, status:'Pendiente', createdAt:now});
     }
     let current=seller;
     if(isSolar){
