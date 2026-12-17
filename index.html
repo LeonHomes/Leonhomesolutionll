@@ -4,6 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LEON Home Solutions | Sistema de Ventas & CRM</title>
+    <!-- Reporte real: "cuando comparta el link, ya sea de contrato o de un producto, debería
+         aparecer la imagen de lo que hay dentro para que se vea más profesional" — estas etiquetas
+         "Open Graph" son las que WhatsApp/Facebook/iMessage leen para armar la tarjeta de vista
+         previa (imagen + título + descripción) cuando alguien pega un link.
+         LIMITACIÓN REAL IMPORTANTE (para que quede documentado): el robot que arma esa tarjeta lee
+         el HTML tal cual está guardado en el servidor — NUNCA ejecuta el JavaScript de la página.
+         Como este sistema es un solo archivo HTML (sin un servidor que arme una página distinta por
+         cada link), estas etiquetas son las MISMAS sin importar si el link es de un producto, de
+         una propuesta o de la página principal — no es posible, con la arquitectura actual, mostrar
+         automáticamente la foto DE ESE producto específico en la tarjeta (eso requeriría agregar
+         una pequeña función de servidor, algo más grande que editar este archivo). Lo que SÍ se
+         logra aquí es que CUALQUIER link del sistema, en vez de salir sin imagen (como estaba),
+         ahora siempre muestre una imagen profesional y de marca — ver og-image.png, que debe subirse
+         junto a este archivo HTML (mismo lugar/carpeta) para que la imagen cargue. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LEON Home Solutions">
+    <meta property="og:title" content="LEON Home Solutions | Energía Solar, Techos y Mejoras para el Hogar">
+    <meta property="og:description" content="Propuestas, catálogo y servicio profesional de energía solar, techos y mejoras para el hogar en Puerto Rico.">
+    <meta property="og:image" content="https://leonhomesolutionsllc.com/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://leonhomesolutionsllc.com/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LEON Home Solutions | Energía Solar, Techos y Mejoras para el Hogar">
+    <meta name="twitter:description" content="Propuestas, catálogo y servicio profesional de energía solar, techos y mejoras para el hogar en Puerto Rico.">
+    <meta name="twitter:image" content="https://leonhomesolutionsllc.com/og-image.png">
     <!-- Ícono de la pestaña del navegador (favicon). Arranca con este monograma "L" a modo de
          marcador de posición — en cuanto suban su logo real desde el panel Admin → "Editor de Sitio
          Web", renderSiteBranding() reemplaza este href por el logo real, así el mismo archivo que
@@ -4020,13 +4046,16 @@
 .v2-modal.show{display:flex}
 .v2-modal-box{background:#fff;border-radius:26px;max-width:900px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 90px rgba(0,0,0,.3)}
 .v2-product-media{background:linear-gradient(145deg,#06111f,#12395b);min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;gap:14px}
-/* Reporte real: "esta imagen debería verse como el tea[maño real] en vez de verse pequeña" — con
-   width:auto;height:auto la foto solo se mostraba a su tamaño NATURAL (sin agrandarla), así que
-   cualquier foto subida más chica que la caja se veía diminuta y flotando en el centro. Al poner
-   width/height:100% (con object-fit:contain, que ya estaba) la foto SIEMPRE llena la caja disponible
-   manteniendo su proporción — se agranda si es chica, se reduce si es grande — sin recortarla ni
-   deformarla nunca. */
-.v2-product-media img{width:100%;height:100%;object-fit:contain;border-radius:18px}
+/* Reporte real (ronda 1): "esta imagen debería verse como el tamaño real en vez de verse pequeña" —
+   con width:auto;height:auto la foto solo se mostraba a su tamaño NATURAL (sin agrandarla), así que
+   cualquier foto subida más chica que la caja se veía diminuta y flotando en el centro.
+   Reporte real (ronda 2, con captura): "ese espacio azul oscuro no debería aparecer, la imagen
+   debería entrar por completo ahí" — con object-fit:contain la foto SÍ llenaba la caja pero
+   manteniendo su proporción exacta, así que si la foto no era igual de "cuadrada" que la caja
+   quedaba franjas del fondo azul visibles a los lados o arriba/abajo. object-fit:cover elimina esas
+   franjas por completo: la imagen SIEMPRE cubre el 100% de la caja de pared a pared, recortando (no
+   deformando) lo que sobre de los bordes en vez de dejar espacio vacío. */
+.v2-product-media img{width:100%;height:100%;object-fit:cover;border-radius:18px}
 .v2-product-media-main{width:100%;flex:1;display:flex;align-items:center;justify-content:center;min-height:320px}
 .v2-product-video-frame{width:100%;max-width:92%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000}
 .v2-product-thumbs{display:flex;gap:8px;overflow-x:auto;width:100%;padding:2px 0}
